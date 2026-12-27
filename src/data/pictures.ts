@@ -12,13 +12,8 @@ export const pictures: Record<string, Picture> = {
   'ai-agents': { small: 'papers', alt: 'Two people working through a plan on paper beside their laptops' },
   'generative-ai': { small: 'hall', alt: 'A grand old library, its walls lined with books from floor to ceiling' },
   'conversational-ai': { small: 'notes', alt: 'A page of writing on a laptop beside an open notebook' },
-  'computer-vision': { small: 'desk', alt: 'A person at a wooden desk with a laptop, flowers and a glass', focus: '40% 50%' },
-  'machine-learning': {
-    small: 'delhi-1280',
-    full: { file: 'delhi', credit: 'Delhi at night. Photo: NASA/Don Pettit' },
-    alt: 'Delhi at night from directly above',
-    focus: '50% 50%',
-  },
+  'computer-vision': { small: 'board', alt: 'Close view of the chips on a small circuit board' },
+  'machine-learning': { small: 'gold', alt: 'Folds of liquid gold' },
   robotics: {
     small: 'robonaut-1280',
     full: { file: 'robonaut', credit: 'Robonaut 2. Photo: NASA/Keegan Barber' },

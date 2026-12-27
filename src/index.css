@@ -56,6 +56,10 @@
     --fg: #ffffff;
     --soft: rgb(255 255 255 / 0.78);
   }
+  [data-tone='gold'] {
+    --bg: #f6b01e;
+    --soft: rgb(0 0 0 / 0.78);
+  }
   [data-tone='paper'] {
     --bg: #f4f4f4;
   }
@@ -174,45 +178,11 @@
 
   /* -------------------------------- Pages ------------------------------ */
   /* Every section fills at least one screen. */
-  .page-full,
-  .closing {
+  .page-full {
     min-height: 100svh;
     display: flex;
     align-items: center;
     padding-block: 7rem 5rem;
-  }
-
-  .scene,
-  .scene-stage {
-    display: flex;
-    align-items: flex-end;
-    min-height: 100svh;
-    overflow: clip;
-    padding-block: 6rem 4.5rem;
-  }
-  .scene,
-  .fly {
-    view-timeline-name: --scene;
-  }
-  .scene-stage {
-    position: relative;
-  }
-  /* On screens with room, each photograph waits while the next page slides over it. */
-  @media (min-height: 600px) {
-    .scene {
-      position: sticky;
-      top: 0;
-      margin-bottom: 45svh; /* time to read before the next page arrives */
-    }
-  }
-  .scene-photo {
-    position: absolute;
-    inset: 0;
-  }
-  .scene-photo img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
   }
   .photo {
     opacity: 0;
@@ -220,21 +190,6 @@
   }
   .photo.is-ready {
     opacity: 1;
-  }
-  .scene-photo::after {
-    content: '';
-    position: absolute;
-    inset: 0;
-    background: linear-gradient(to top, rgb(0 0 0 / 0.92) 12%, rgb(0 0 0 / 0.62) 48%, transparent 78%);
-  }
-  .scene-text {
-    position: relative;
-  }
-  .scene-text > h2 {
-    max-width: 8em;
-  }
-  .scene .btn-outline {
-    background-color: rgb(0 0 0 / 0.4);
   }
   .scene-credit {
     position: absolute;
@@ -248,145 +203,280 @@
   /* The opening */
   .orbit-stage {
     position: relative;
-    min-height: 100svh;
     overflow: clip;
-  }
-  /* The renderer reads this photograph's place, so the two always line up. */
-  .orbit-robot {
-    --w: 165vw;
-    position: absolute;
-    left: calc(50vw - var(--w) * 0.632);
-    top: calc(4.5rem - 2vw);
-    width: var(--w);
-    max-width: none;
-    aspect-ratio: 1574 / 1011;
-    opacity: 0;
-  }
-  .orbit.is-plain .orbit-robot {
-    opacity: 1;
   }
   .orbit-canvas {
     position: absolute;
-    inset: 0;
+    inset: 0 0 auto;
     width: 100%;
-    height: 100%;
-    visibility: hidden;
+    height: 100svh;
+    opacity: 0;
+    transition: opacity 1.6s ease-out;
   }
   .orbit.is-live .orbit-canvas {
-    visibility: visible;
+    opacity: 1;
   }
-  .orbit-earth {
-    --w: max(110vw, 150svh);
-    position: absolute;
-    left: calc(50% - var(--w) / 2);
-    top: calc(59svh - var(--w) * 0.162);
-    width: var(--w);
-    aspect-ratio: 3 / 2;
-    transform-origin: 50% 190%;
-  }
-  .orbit-earth img {
-    width: 100%;
-    height: 100%;
-  }
-  .finale {
-    overflow: clip;
-    align-items: flex-start;
-    padding-top: clamp(6.5rem, 17svh, 11rem);
-    text-align: center;
-  }
-  .finale > .wrap {
+  .orbit-front {
     position: relative;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 2rem;
+    min-height: 100svh;
+    padding-block: clamp(5rem, 15svh, 8.5rem) clamp(1.5rem, 5.5svh, 3rem);
+    color: #ffffff;
   }
-  .finale .btn-outline {
-    background-color: rgb(0 0 0 / 0.45);
-  }
-  .rise-word {
-    display: inline-block;
-  }
-  .network {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    z-index: 1;
-  }
-  .network line {
-    stroke: #f6b01e;
-    stroke-width: 2.2;
-    stroke-dasharray: 1;
-  }
-  .network circle {
-    fill: #f6b01e;
-  }
-  .curtain {
-    position: fixed;
-    inset: 0;
-    z-index: 40;
-    background: #000000;
-    pointer-events: none;
-    transform: scaleY(0);
-    transform-origin: top;
-  }
-  .orbit-title {
-    position: absolute;
-    inset: auto 0 0;
-    padding-block: 5rem 3rem;
-    background: linear-gradient(to top, #000000 55%, transparent);
-  }
+  /* Vision on one side, innovation on the other, then the one solution. */
   .orbit-tagline {
-    font-size: clamp(2.5rem, min(11.6vw, 8.2svh), 6rem);
-    line-height: 0.98;
+    font-size: min(13.4vw, 15svh);
+    line-height: 1.02;
     font-stretch: 108%;
     font-weight: 540;
-    letter-spacing: -0.042em;
+    letter-spacing: -0.045em;
   }
   .orbit-tagline span {
     display: block;
+    width: fit-content;
   }
-  .orbit-title .lead {
-    max-width: 24rem;
-    margin-top: 1rem;
+  .orbit-tagline span:nth-child(2) {
+    margin-left: auto;
   }
-  .orbit-actions {
+  .orbit-foot {
     display: flex;
     flex-wrap: wrap;
-    gap: 0.75rem;
-    margin-top: 1.5rem;
+    align-items: end;
+    justify-content: space-between;
+    gap: 1.25rem 2rem;
   }
-  .orbit .btn-outline {
-    background-color: rgb(0 0 0 / 0.45);
+  .orbit-foot p {
+    max-width: 22rem;
   }
   .orbit-statement {
     position: relative;
     max-width: 12em;
     margin-inline: auto;
-    padding: 62svh 1.25rem 6rem;
+    padding: 7rem 1.25rem;
     text-align: center;
   }
-
   @media (min-aspect-ratio: 4/3) {
-    .orbit-robot {
-      --w: min(152svh, 72vw);
-      left: auto;
-      right: 0;
-      /* The top of the head clears the menu bar. */
-      top: max(4.9rem - var(--w) * 0.042, (100svh - var(--w) * 0.6423) * 0.62);
-    }
-    .orbit-title {
-      inset: 0;
-      display: flex;
-      align-items: center;
-      padding-block: 4.5rem 0;
-      background: none;
-    }
     .orbit-tagline {
-      font-size: clamp(2.2rem, min(6.2vw, 14.5svh), 8rem);
+      font-size: min(9.4vw, 19svh);
+      line-height: 0.98;
     }
-    .orbit-title .lead {
-      margin-top: clamp(0.8rem, 3svh, 1.75rem);
+  }
+
+  /* Nine services, one at a time */
+  .roll {
+    height: 480svh;
+  }
+  .roll-stage {
+    --row: 2.6rem;
+    --open: 9.5rem;
+    position: sticky;
+    top: 0;
+    height: 100svh;
+    overflow: clip;
+  }
+  .roll-photos {
+    position: absolute;
+    inset: 0 0 auto;
+    height: 50svh;
+    z-index: 1;
+    overflow: hidden;
+  }
+  /* The frame rises while the photograph inside it stays where it is. */
+  .roll-photo,
+  .roll-photo img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    transition: transform 0.85s cubic-bezier(0.7, 0, 0.15, 1);
+  }
+  .roll-photo {
+    overflow: hidden;
+    transform: translateY(100%);
+  }
+  .roll-photo img {
+    object-fit: cover;
+    transform: translateY(-100%);
+  }
+  .roll-photo.is-on,
+  .roll-photo.is-on img {
+    transform: none;
+  }
+  .roll-list {
+    position: absolute;
+    top: calc(50svh + 1.75rem);
+    left: 1.25rem;
+    right: 1.25rem;
+    transform: translateY(calc(var(--at) * var(--row) * -1));
+    transition: transform 0.7s cubic-bezier(0.3, 0.7, 0.1, 1);
+  }
+  .roll-list li {
+    position: relative;
+    height: var(--row);
+    transition: transform 0.7s cubic-bezier(0.3, 0.7, 0.1, 1);
+  }
+  .roll-list .is-next {
+    transform: translateY(var(--open));
+  }
+  .roll-list h3 {
+    width: fit-content;
+    font-size: min(6.6vw, 2.4rem);
+    line-height: var(--row);
+    font-stretch: 108%;
+    font-weight: 540;
+    letter-spacing: -0.035em;
+    white-space: nowrap;
+    opacity: 0.45;
+    transition: opacity 0.4s;
+  }
+  .roll-list .is-on h3,
+  .roll-list h3:hover {
+    opacity: 1;
+  }
+  .roll-list p {
+    position: absolute;
+    top: calc(var(--row) + 0.4rem);
+    max-width: 29rem;
+    color: var(--soft);
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.2s, visibility 0s 0.2s;
+  }
+  .roll-list .is-on p {
+    opacity: 1;
+    visibility: visible;
+    transition: opacity 0.5s 0.25s;
+  }
+  @media (min-aspect-ratio: 4/3) {
+    .roll-stage {
+      --row: clamp(2.2rem, min(5vw, 10.5svh), 6.5rem);
+      --open: clamp(6rem, 23svh, 9.5rem);
     }
-    .orbit-actions {
-      margin-top: clamp(1rem, 4svh, 2.25rem);
+    .roll-photos {
+      inset: 0 0 0 auto;
+      width: 50%;
+      height: 100%;
+    }
+    .roll-list {
+      top: 34svh;
+      left: max(1.25rem, 3.15vw);
+      right: calc(50% + 1rem);
+    }
+    .roll-list h3 {
+      font-size: calc(var(--row) * 0.7);
+    }
+    .roll-list p {
+      padding-right: 1rem;
+      font-size: clamp(0.95rem, 2.6svh, 1.2rem);
+      line-height: 1.45;
+    }
+  }
+
+  /* The last page is one plain sheet of gold. */
+  .closing {
+    display: flex;
+    min-height: 100svh;
+    padding-block: 7.5rem 2.5rem;
+  }
+  .closing > .wrap {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 3rem;
+  }
+  .closing-title {
+    max-width: 6.5em;
+    font-size: clamp(3.2rem, min(16vw, 25svh), 15rem);
+    line-height: 0.92;
+    font-stretch: 108%;
+    font-weight: 540;
+    letter-spacing: -0.05em;
+  }
+  .closing-foot {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: end;
+    justify-content: space-between;
+    gap: 1.75rem 3rem;
+  }
+  .closing ::selection {
+    background: #000000;
+    color: #ffffff;
+  }
+
+  .split-media {
+    overflow: clip;
+  }
+  .split-media > img {
+    width: 100%;
+    height: 58svh;
+    object-fit: cover;
+  }
+  .rise-word {
+    display: inline-block;
+  }
+
+  .index a {
+    display: block;
+    width: fit-content;
+    padding-block: 0.3rem;
+    font-size: clamp(1.25rem, min(2vw, 3.8svh), 1.9rem);
+    line-height: 1.25;
+    font-weight: 560;
+    letter-spacing: -0.02em;
+    color: var(--soft);
+    transition: color 0.2s, transform 0.35s cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+  .index a:hover {
+    color: #f6b01e;
+    transform: translateX(0.5rem);
+  }
+  .service-photo img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .service-text {
+    display: grid;
+    gap: 1.5rem;
+    padding-block: 4.5rem;
+  }
+  .service-picture {
+    overflow: hidden;
+    border-radius: 0.5rem;
+  }
+  .service-picture img {
+    width: 100%;
+    height: auto;
+  }
+  @media (min-width: 900px) {
+    .split-media > img {
+      position: absolute;
+      inset: 0;
+      height: 100%;
+    }
+    .service-text {
+      grid-template-columns: 1fr 1.15fr;
+      gap: 4rem;
+      padding-block: 7rem;
+    }
+    .service-text.has-picture {
+      grid-template-rows: auto 1fr;
+      gap: 1.75rem 4rem;
+      min-height: 100svh;
+      align-content: center;
+      padding-block: 6rem 3rem;
+    }
+    .has-picture .service-picture {
+      grid-area: 1 / 2 / 3 / 3;
+      align-self: center;
+    }
+    .has-picture .service-picture img {
+      height: min(74svh, 46vw);
+      object-fit: cover;
     }
   }
 
@@ -395,11 +485,6 @@
   }
   .split-text {
     padding: 6.5rem 1.25rem 3rem;
-  }
-  .split-media > img {
-    width: 100%;
-    height: 58svh;
-    object-fit: cover;
   }
 
   .features {
@@ -410,90 +495,11 @@
     line-height: 1.35;
     font-weight: 600;
   }
-
-  /* Services side by side. Without scroll effects they simply stack. */
-  .reel-panel {
-    padding: 4rem 1.25rem;
-  }
-  .reel-service {
-    display: grid;
-    gap: 1.1rem;
-  }
-  .reel-service .features {
-    gap: 0.4rem 1rem;
-    margin-top: 1rem;
-    font-size: 0.94rem;
-  }
-  .reel-service p {
-    margin-top: 1.1rem;
-  }
-  .reel-picture {
-    height: 23svh;
-    overflow: hidden;
-    border-radius: 1.25rem;
-  }
-  .reel-picture img {
-    width: 100%;
-    max-width: none;
-    height: 100%;
-    object-fit: cover;
-  }
   .alchemy > span {
     color: transparent;
     background: linear-gradient(90deg, #ffdf91, #f6b01e 25%, #d98f0c 42%, #858b93 54%, #c9ced4 78%, #7b8188) 0 0 / 200% 100%;
     -webkit-background-clip: text;
     background-clip: text;
-  }
-
-  /* Services: photographs hanging in the dark */
-  .flight-stage {
-    position: relative;
-    display: grid;
-    place-items: center;
-    height: 100svh;
-    min-height: 22rem;
-    overflow: clip;
-  }
-  .flight-space {
-    position: absolute;
-    inset: 0;
-    perspective: 1000px;
-  }
-  .flight-space::after {
-    content: '';
-    position: absolute;
-    inset: 0;
-    background: radial-gradient(closest-side, rgb(0 0 0 / 0.72), transparent);
-  }
-  .flight-space img {
-    --size: 44vw;
-    position: absolute;
-    left: calc(50% - var(--size) / 2);
-    top: calc(50% - var(--size) / 3);
-    width: var(--size);
-    aspect-ratio: 3 / 2;
-    object-fit: cover;
-    border-radius: 1rem;
-    transform: translate3d(var(--x), var(--y), var(--z));
-  }
-  .flight-text {
-    position: relative;
-    padding-top: 3rem;
-    text-align: center;
-    text-shadow: 0 0 1.5rem #000000, 0 0 4rem #000000;
-  }
-  .flight-text h1 {
-    margin-inline: auto;
-    max-width: 8em;
-  }
-  .flight-text p {
-    margin: 1.5rem auto 0;
-    max-width: 31rem;
-  }
-  .service-picture {
-    margin-top: 2rem;
-    overflow: hidden;
-    border-radius: 1.25rem;
   }
 
   .help {
@@ -510,19 +516,6 @@
     position: relative;
     height: 62svh;
     overflow: clip;
-  }
-  .service-photo img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-  }
-  .service-text {
-    display: grid;
-    gap: 1.5rem;
-    padding-block: 5.5rem;
-  }
-  .service + .service:not(:has(.service-photo)) .service-text {
-    border-top: 1px solid #dcdcdc;
   }
 
   .greetings {
@@ -591,14 +584,6 @@
     .display-xl {
       font-size: clamp(3.25rem, min(1.1rem + 5.4vw, 14svh), 7rem);
     }
-    .scene,
-    .scene-stage {
-      align-items: center;
-      padding-block: 5.5rem 3rem;
-    }
-    .scene-photo::after {
-      background: linear-gradient(to right, rgb(0 0 0 / 0.86) 4%, rgb(0 0 0 / 0.55) 38%, transparent 68%);
-    }
     .scene-credit {
       right: 3rem;
       bottom: 1.5rem;
@@ -623,11 +608,6 @@
       display: grid;
       align-items: center;
     }
-    .split-media > img {
-      position: absolute;
-      inset: 0;
-      height: 100%;
-    }
     .split-media > figure {
       padding: 6rem 0 3rem 3rem;
     }
@@ -650,11 +630,6 @@
     }
     .service-photo {
       height: 100svh;
-    }
-    .service-text {
-      grid-template-columns: 1fr 1.15fr;
-      gap: 4rem;
-      padding-block: 8.5rem;
     }
   }
 
@@ -1034,9 +1009,6 @@
       width: auto;
       perspective: 900px;
     }
-    .flight-space img {
-      --size: 25vw;
-    }
   }
   @media (min-width: 900px) and (max-width: 1239.98px) {
     .cell-name {
@@ -1186,145 +1158,20 @@
     transform: translate3d(calc(var(--dx) * 1.5rem), calc(var(--dy) * 3rem), 640px) rotate(calc(var(--dx) * 5deg));
   }
 }
-@keyframes pass {
-  from {
-    transform: translate3d(var(--x), var(--y), var(--z));
-  }
-  to {
-    transform: translate3d(var(--x), var(--y), calc(var(--z) + 2500px));
-  }
-}
-@keyframes gather {
-  from {
-    translate: 0 0 -2600px;
-    opacity: 0;
-  }
-}
+
 @keyframes fuse {
   from {
     opacity: 0;
     transform: translateX(calc(var(--i) * 7rem)) rotate(calc(var(--i) * 24deg));
   }
 }
-@keyframes slide {
-  from {
-    opacity: 0;
-    transform: translateX(-5rem);
-  }
-}
-@keyframes turn {
-  from {
-    transform: rotate(-1.6deg);
-  }
-  to {
-    transform: rotate(1.6deg);
-  }
-}
-@keyframes light-up {
-  from {
-    opacity: 0;
-  }
-}
-@keyframes dive {
-  60%,
-  to {
-    opacity: 0.25;
-  }
-}
-@keyframes leave {
-  0% {
-    opacity: 1;
-    transform: none;
-    visibility: visible;
-  }
-  20%,
-  100% {
-    opacity: 0;
-    transform: translateX(-7vw);
-    visibility: hidden;
-  }
-}
-@keyframes appear {
-  0%,
-  60% {
-    opacity: 0;
-    transform: scale(0.88);
-  }
-  80%,
-  100% {
-    opacity: 1;
-    transform: none;
-  }
-}
-@keyframes arrive {
-  from {
-    opacity: 0;
-    transform: translateY(2.5rem);
-  }
-}
+
 @keyframes scan {
   to {
     transform: translateX(360%);
   }
 }
-@keyframes lift {
-  from {
-    transform: none;
-  }
-}
-@keyframes word {
-  from {
-    opacity: 0;
-    transform: translateY(0.75em) rotate(5deg);
-  }
-}
-@keyframes draw {
-  from {
-    stroke-dashoffset: 1;
-  }
-  to {
-    stroke-dashoffset: 0;
-  }
-}
-@keyframes fly {
-  to {
-    transform: scale(2.1);
-  }
-}
-@keyframes pull {
-  to {
-    transform: translateX(calc(100vw - 100%));
-  }
-}
-@keyframes lag {
-  from {
-    transform: translateX(-23%);
-  }
-}
-@keyframes fill {
-  from {
-    transform: scaleX(0);
-  }
-}
-@keyframes open {
-  from {
-    transform: scale(0.62);
-    border-radius: 4rem;
-  }
-}
-@keyframes sunrise {
-  from {
-    transform: translateY(26%);
-  }
-}
-@keyframes drift {
-  from {
-    transform: scale(1.22);
-  }
-  to {
-    transform: none;
-  }
-}
+
 @keyframes read {
   from {
     background-position: 100% 0;
@@ -1333,144 +1180,113 @@
     background-position: 0% 0;
   }
 }
+@keyframes word {
+  from {
+    opacity: 0;
+    transform: translateY(0.4em);
+  }
+}
+@keyframes light-up {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes part {
+  to {
+    opacity: 0;
+    visibility: hidden;
+    transform: translateX(var(--to));
+  }
+}
+@keyframes appear {
+  0%,
+  56% {
+    opacity: 0;
+    transform: scale(0.94);
+  }
+  76%,
+  100% {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes settle {
+  from {
+    transform: scale(1.18);
+  }
+  to {
+    transform: none;
+  }
+}
 /* Scroll-linked effects run on the browser's own timeline, not in JavaScript. */
 @media (prefers-reduced-motion: no-preference) {
-  .curtain {
-    animation: lift 0.75s cubic-bezier(0.7, 0, 0.15, 1);
+  .rise-word {
+    animation: word 0.9s cubic-bezier(0.15, 0.8, 0.2, 1) calc(0.1s + var(--i) * 0.06s) backwards;
   }
-  h1 .rise-word {
-    animation: word 0.8s cubic-bezier(0.15, 0.8, 0.2, 1) calc(0.12s + var(--i) * 0.07s) backwards;
-  }
-  .orbit-earth {
-    animation: turn 70s ease-in-out infinite alternate;
-  }
-  .orbit-tagline span {
-    animation: light-up 1.3s ease-out backwards;
-  }
-  .orbit-tagline span:nth-child(2) {
-    animation-delay: 0.25s;
-  }
-  .orbit-tagline span:nth-child(3) {
-    animation-delay: 0.5s;
+  .orbit-tagline {
+    animation: light-up 1.4s 0.15s ease-out backwards;
   }
   @supports (animation-timeline: view()) {
-    .scene-photo img,
-    .scene-text > :not(h2) {
-      animation-duration: 1ms;
-      animation-timing-function: linear;
-      animation-fill-mode: both;
-      animation-timeline: --scene;
+    /* The opening holds still while the metal turns to gold. */
+    .orbit {
+      height: 320svh;
+      view-timeline-name: --orbit;
     }
-    .scene-photo img {
-      animation-name: drift;
-      animation-range: entry 0% entry 100%;
+    .orbit-stage {
+      position: sticky;
+      top: 0;
+      height: 100svh;
     }
-    h2 .rise {
-      display: block;
-      view-timeline-name: --rise;
+    .orbit-tagline span,
+    .orbit-foot,
+    .orbit-statement {
+      animation: part 1ms linear both;
+      animation-timeline: --orbit;
+      animation-range: contain 2% contain 34%;
     }
-    h2 .rise-word,
-    .network line,
-    .fly .scene-photo img,
-    .reel-track,
-    .reel-progress,
-    .reel-picture img,
-    .service-photo img,
-    .service-picture,
+    .orbit-tagline span {
+      --to: -40vw;
+    }
+    .orbit-tagline span:nth-child(2) {
+      --to: 40vw;
+    }
+    .orbit-foot {
+      --to: 0;
+      animation-range: contain 0% contain 14%;
+    }
+    .orbit-statement {
+      position: absolute;
+      inset: 0;
+      display: grid;
+      align-content: center;
+      padding-block: 4.5rem 0;
+      pointer-events: none;
+      color: #000000;
+      animation-name: appear;
+      animation-range: contain 0% contain 100%;
+    }
+
+    /* Photographs settle into their frames as they arrive. */
     .split-media > img,
-    .finale .photo {
-      animation-duration: 1ms;
-      animation-timing-function: linear;
-      animation-fill-mode: both;
-    }
-    h2 .rise-word {
-      animation-name: word;
-      animation-timeline: --rise;
-      animation-range: cover calc(4% + var(--i) * 2.5%) cover calc(20% + var(--i) * 2.5%);
-    }
-
-    .scene-text > h2 .rise-word {
-      animation-timeline: --scene;
-      animation-range: entry calc(38% + var(--i) * 8%) entry calc(62% + var(--i) * 8%);
-    }
-
-    /* The network draws itself as the page arrives, then holds. */
-    .network {
-      animation: drift 1ms linear both;
-      animation-timeline: --scene;
+    .service-photo img {
+      animation: settle 1ms linear both;
+      animation-timeline: --split;
       animation-range: entry 0% entry 100%;
     }
-    .network line {
-      animation-name: draw;
-      animation-timeline: --scene;
-      animation-range: entry 45% entry 100%;
+    .service-photo img {
+      animation-timeline: --service;
     }
-
-    .fly {
-      height: 230svh;
+    main > .split:first-child .split-media > img {
+      animation: none;
     }
-    .fly .scene-stage {
-      position: sticky;
-      top: 0;
-      height: 100svh;
-      overflow: clip;
-    }
-    .fly .scene-photo img {
-      animation-name: fly;
-      animation-range: contain 0% contain 100%;
-      transform-origin: 50% 41%;
-    }
-
-    .reel {
-      height: 560svh;
-      view-timeline-name: --reel;
-    }
-    .reel-stage {
-      position: sticky;
-      top: 0;
-      height: 100svh;
-      overflow: clip;
-    }
-    .reel-track {
-      display: flex;
-      align-items: center;
-      width: max-content;
-      height: 100%;
-      animation-name: pull;
-      animation-timeline: --reel;
-      animation-range: contain 0% contain 100%;
-    }
-    .reel-panel {
-      width: min(84vw, 58rem);
-      padding: 4.5rem 1.25rem 2rem;
-    }
-    .flight {
-      height: 290svh;
-      view-timeline-name: --flight;
-    }
-    .flight-stage {
-      position: sticky;
-      top: 0;
-    }
-    .flight-space img {
-      animation: gather 1.6s cubic-bezier(0.12, 0.8, 0.2, 1) backwards, pass 1ms linear both;
-      animation-timeline: auto, --flight;
-      animation-range: normal, contain 0% contain 100%;
-    }
-    .compounds > li,
-    .help > li {
+    .compounds > li {
       view-timeline-name: --row;
     }
     .compound-element,
-    .compounds h3,
-    .help h3,
     .alchemy > span {
-      animation: slide 1ms linear both;
+      animation: fuse 1ms linear both;
       animation-timeline: --row;
       animation-range: entry 0% cover 34%;
-    }
-    .compound-element {
-      animation-name: fuse;
     }
     .alchemy {
       view-timeline-name: --alchemy;
@@ -1480,114 +1296,15 @@
       animation-timeline: --alchemy;
       animation-range: cover 22% cover 60%;
     }
-    .reel-service {
-      align-content: center;
-    }
-    /* The photographs lag behind their frames, like a view from a train. */
-    .reel-picture img {
-      width: 130%;
-      animation-name: lag;
-      animation-timeline: --reel;
-      animation-range: contain 0% contain 100%;
-    }
     .service {
       view-timeline-name: --service;
-    }
-    .service-photo img,
-    .service-picture {
-      animation-name: open;
-      animation-timeline: --service;
-      animation-range: entry 5% entry 100%;
-    }
-    .reel-progress {
-      position: absolute;
-      inset: auto 0 0;
-      height: 5px;
-      background: #f6b01e;
-      transform-origin: left;
-      animation-name: fill;
-      animation-timeline: --reel;
-      animation-range: contain 0% contain 100%;
     }
 
     .split {
       view-timeline-name: --split;
       overflow: clip;
     }
-    .split-media > img {
-      animation-name: open;
-      animation-timeline: --split;
-      animation-range: entry 10% entry 100%;
-    }
-    main > .split:first-child .split-media > img {
-      animation: none;
-    }
-    .finale {
-      view-timeline-name: --finale;
-    }
-    .finale .photo {
-      animation-name: sunrise;
-      animation-timeline: --finale;
-      animation-range: entry 0% entry 100%;
-    }
-    .scene-text > :not(h2) {
-      animation-name: arrive;
-      animation-range: entry 55% entry 100%;
-    }
-
-    /* The dive: the page holds still for two more screens of scrolling. */
-    .orbit {
-      height: 380svh;
-      view-timeline-name: --orbit;
-    }
-    .orbit-stage {
-      position: sticky;
-      top: 0;
-      height: 100svh;
-    }
-    .orbit-statement {
-      position: absolute;
-      inset: 0;
-      display: grid;
-      align-content: center;
-      padding-block: 4.5rem 0;
-      pointer-events: none;
-    }
-    .is-plain .orbit-robot,
-    .orbit-title,
-    .orbit-statement {
-      animation-duration: 1ms;
-      animation-timing-function: linear;
-      animation-fill-mode: both;
-      animation-timeline: --orbit;
-      animation-range: contain 0% contain 100%;
-    }
-    .is-plain .orbit-robot {
-      animation-name: dive;
-    }
-    .orbit-title {
-      animation-name: leave;
-    }
-    .orbit-statement {
-      animation-name: appear;
-    }
     @media (min-width: 900px) {
-      .reel-panel {
-        width: min(66vw, 62rem);
-        padding-inline: 3rem;
-      }
-      .reel-intro {
-        width: min(88vw, 76rem);
-      }
-      .reel-service {
-        grid-template-columns: 1.15fr 1fr;
-        gap: 3rem;
-        align-items: center;
-        width: min(82vw, 86rem);
-      }
-      .reel-picture {
-        height: 66svh;
-      }
       .read {
         --unread: #cfcfcf;
         view-timeline-name: --read;
@@ -1625,21 +1342,5 @@
   .display-hero,
   .display-xl {
     font-size: clamp(2rem, 13svh, 4rem);
-  }
-  .scene-photo::after {
-    background: linear-gradient(to right, rgb(0 0 0 / 0.86) 4%, rgb(0 0 0 / 0.55) 45%, transparent 80%);
-  }
-}
-@media (max-height: 540px) {
-  .reel-service {
-    grid-template-columns: 1fr 1.3fr;
-    align-items: center;
-    gap: 1.5rem;
-  }
-  .reel-service .features {
-    font-size: 0.85rem;
-  }
-  .reel-picture {
-    height: 58svh;
   }
 }

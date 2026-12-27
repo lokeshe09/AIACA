@@ -1,6 +1,5 @@
 import { Link } from 'react-router-dom';
 import CallToAction from '../components/CallToAction';
-import Flight from '../components/Flight';
 import Photo from '../components/Photo';
 import { services } from '../data/content';
 import { pictures } from '../data/pictures';
@@ -15,12 +14,20 @@ const Services = () => {
 
   return (
     <>
-      <Flight>
-        <h1 className="display-hero">
-          <Rise>All of AI, from one team.</Rise>
-        </h1>
-        <p className="lead">Nine services. Take one, or put them together into a complete solution.</p>
-      </Flight>
+      <section data-tone="black" className="tone above page-full">
+        <div className="wrap grid gap-12 wide:grid-cols-[1.35fr_1fr] wide:items-end wide:gap-16">
+          <h1 className="display-hero max-w-[6em]">
+            <Rise>All of AI, from one team.</Rise>
+          </h1>
+          <ul className="index">
+            {services.map((service) => (
+              <li key={service.slug}>
+                <Link to={`#${service.slug}`}>{service.title}</Link>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
 
       {services.map((service) => {
         const { small, full, alt, focus } = pictures[service.slug];
@@ -32,18 +39,9 @@ const Services = () => {
                 <figcaption className="scene-credit">{full.credit}</figcaption>
               </figure>
             )}
-            <div className="wrap service-text">
-              <div>
-                <h2 className="display-l">
-                  <Rise>{service.title}</Rise>
-                </h2>
-                {!full && (
-                  <div className="service-picture">
-                    <img src={`/photos/${small}.webp`} width={960} height={640} loading="lazy" decoding="async" alt={alt} />
-                  </div>
-                )}
-              </div>
-              <div>
+            <div className={`wrap service-text ${full ? '' : 'has-picture'}`}>
+              <h2 className="display-l">{service.title}</h2>
+              <div className="service-more">
                 <p className="lead">{service.description}</p>
                 <ul className="features">
                   {service.features.map((feature) => (
@@ -56,6 +54,11 @@ const Services = () => {
                   </Link>
                 </p>
               </div>
+              {!full && (
+                <div className="service-picture">
+                  <img src={`/photos/${small}.webp`} width={960} height={640} loading="lazy" decoding="async" alt={alt} />
+                </div>
+              )}
             </div>
           </section>
         );

@@ -13,6 +13,7 @@ const links = [
 const BAR_COLORS: Record<string, string> = {
   black: '#000000',
   paper: '#F4F4F4',
+  gold: '#F6B01E',
 };
 
 /**

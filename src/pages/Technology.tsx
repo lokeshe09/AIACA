@@ -32,7 +32,7 @@ const Technology = () => {
       <section data-tone="light" className="tone above overflow-clip py-24 wide:py-40" aria-labelledby="compounds">
         <div className="wrap">
           <h2 id="compounds" className="display-xl max-w-[9em]">
-            <Rise>Alone, they’re ingredients.</Rise>
+            Alone, they’re ingredients.
           </h2>
           <p className="lead soft mt-6 max-w-[33rem] wide:mt-8">
             The work is in the mixing. Here are six compounds, each made from a few elements in the table above.

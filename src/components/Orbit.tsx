@@ -1,58 +1,43 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { company } from '../data/content';
-import { startRobot } from '../lib/robot';
+import { startGold } from '../lib/gold';
 
-/** The opening: a robot wakes, watches the visitor, and lets them in through its visor. */
+/** The opening: dark liquid metal that scrolling turns into gold. */
 const Orbit = () => {
   const section = useRef<HTMLElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
-  const photo = useRef<HTMLImageElement>(null);
-  const [state, setState] = useState<'waiting' | 'live' | 'plain'>('waiting');
+  const [live, setLive] = useState(false);
+  const [gold, setGold] = useState(false);
 
   useEffect(() => {
-    if (!section.current || !canvas.current || !photo.current) return;
-    return startRobot({
+    if (!section.current || !canvas.current) return;
+    return startGold({
       section: section.current,
       canvas: canvas.current,
-      photo: photo.current,
-      onReady: () => setState('live'),
-      onFail: () => setState('plain'),
+      onReady: () => setLive(true),
+      onGold: setGold,
     });
   }, []);
 
   return (
-    <section ref={section} data-tone="black" className={`tone above orbit is-${state}`}>
+    <section ref={section} data-tone={gold ? 'gold' : 'black'} className={`tone above orbit ${live ? 'is-live' : ''}`}>
       <div className="orbit-stage">
-        <img
-          ref={photo}
-          className="orbit-robot"
-          srcSet="/photos/robot-1200.webp 1200w, /photos/robot-2200.webp 2200w"
-          sizes="(min-aspect-ratio: 4/3) min(152vh, 72vw), 165vw"
-          src="/photos/robot-2200.webp"
-          alt="A humanoid robot with a gold helmet looking out of the dark"
-        />
         <canvas ref={canvas} className="orbit-canvas" aria-hidden="true" />
-        <div className="orbit-title">
-          <div className="wrap">
-            <h1 className="orbit-tagline">
-              {company.tagline.map((line) => (
-                <span key={line}>{line} </span>
-              ))}
-            </h1>
-            <p className="lead soft">Artificial intelligence, designed, trained and run in Hyderabad.</p>
-            <div className="orbit-actions">
-              <Link to="/contact" className="btn btn-gold">
-                Start a project
-              </Link>
-              <Link to="/services" className="btn btn-outline">
-                See what we do
-              </Link>
-            </div>
+        <div className="wrap orbit-front">
+          <h1 className="orbit-tagline">
+            {company.tagline.map((line) => (
+              <span key={line}>{line} </span>
+            ))}
+          </h1>
+          <div className="orbit-foot">
+            <p className="lead">Artificial intelligence, designed, trained and run in Hyderabad.</p>
+            <Link to="/services" className="btn btn-gold">
+              See what we do
+            </Link>
           </div>
         </div>
         <p className="orbit-statement display-xl">If it thinks, sees, speaks, predicts or moves by itself, we build it.</p>
-        <p className="scene-credit">Robonaut 2 and India at night. Photos: NASA</p>
       </div>
     </section>
   );

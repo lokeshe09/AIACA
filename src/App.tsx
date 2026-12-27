@@ -1,7 +1,6 @@
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import Navbar from './components/Navbar';
 import Footer from './components/Footer';
-import Curtain from './components/Curtain';
 import ScrollManager from './components/ScrollManager';
 import Home from './pages/Home';
 import Services from './pages/Services';
@@ -37,7 +36,6 @@ function App() {
       </main>
       <Footer />
       <ScrollManager />
-      <Curtain />
     </BrowserRouter>
   );
 }
