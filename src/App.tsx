@@ -2,10 +2,10 @@ import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import Navbar from './components/Navbar';
 import Footer from './components/Footer';
 import ScrollManager from './components/ScrollManager';
-import MatterCanvas from './matter/MatterCanvas';
 import Home from './pages/Home';
 import Services from './pages/Services';
 import Technology from './pages/Technology';
+import Students from './pages/Students';
 import About from './pages/About';
 import Contact from './pages/Contact';
 import NotFound from './pages/NotFound';
@@ -20,12 +20,12 @@ function App() {
         Skip to content
       </a>
       <Navbar />
-      <MatterCanvas />
       <main id="main" tabIndex={-1} className="outline-none">
         <Routes>
           <Route path="/" element={<Home />} />
           <Route path="/services" element={<Services />} />
           <Route path="/technology" element={<Technology />} />
+          <Route path="/students" element={<Students />} />
           <Route path="/about" element={<About />} />
           <Route path="/contact" element={<Contact />} />
           {/* Addresses from the previous website. */}

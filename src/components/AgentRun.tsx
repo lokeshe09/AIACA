@@ -1,23 +1,9 @@
-import { useEffect, useState, type CSSProperties } from 'react';
+import { useEffect, useState } from 'react';
 import { useInView } from '../lib/useInView';
 
 type Step = { who: string; does: string; finds: string; lang?: string };
 type Answer = { label: string; step: Step };
 type Job = { ask: string; steps: Step[]; question: string; answers: [Answer, Answer] };
-
-const colors: Record<string, string> = {
-  Reader: '#2743E3',
-  Policy: '#7A3E9D',
-  Stores: '#0B7D55',
-  Planner: '#F6B01E',
-  Writer: '#CF2F6E',
-  Analyst: '#2743E3',
-  Detective: '#D93A26',
-  Engineer: '#1199AB',
-  Listener: '#7A3E9D',
-  Watcher: '#D93A26',
-  Scheduler: '#CF2F6E',
-};
 
 const jobs: Job[] = [
   {
@@ -85,7 +71,7 @@ const jobs: Job[] = [
 type LineProps = { step: Step; state: 'waiting' | 'working' | 'done' };
 
 const Line = ({ step, state }: LineProps) => (
-  <li className={`run-step is-${state}`} style={{ '--agent': colors[step.who] } as CSSProperties}>
+  <li className={`run-step is-${state}`}>
     <p>
       <strong className="font-semibold">{step.who}</strong> <span className="soft">{step.does}</span>
     </p>
@@ -131,10 +117,10 @@ const AgentRun = () => {
       <div className="wrap run-layout">
         <div>
           <h2 id="run-heading" className="display-l">
-            Give them a job.
+            Agents that finish the job.
           </h2>
           <p className="lead soft mt-5 max-w-[27rem]">
-            A team of agents, working through it in front of you. When it matters, they stop and ask.
+            Give them a goal. They plan the steps, use your tools and check each other’s work. When it matters, they stop and ask.
           </p>
           <ul className="run-jobs">
             {jobs.map((item, i) => (

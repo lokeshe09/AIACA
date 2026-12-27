@@ -23,7 +23,6 @@ export const vision =
 
 export type Service = { slug: string; title: string; description: string; features: string[] };
 
-/** In the same order as the slabs of the stack, top to bottom. */
 export const services: Service[] = [
   {
     slug: 'ai-agents',
@@ -168,6 +167,33 @@ export const services: Service[] = [
       'Deepfake detection',
       'Privacy and compliance',
     ],
+  },
+];
+
+/* -------------------------------- Students -------------------------------- */
+
+export const studentHelp = [
+  {
+    title: 'Final-year projects',
+    description:
+      'From choosing a topic that’s worth doing to a working demo. We mentor you through the data, the model, the code and the report.',
+    features: ['Topic selection', 'Data and model design', 'Code reviews', 'Viva practice'],
+  },
+  {
+    title: 'Research papers',
+    description:
+      'Find the gap, design the experiment and explain the result clearly. We guide you from the first reading list to the reviewers’ comments.',
+    features: ['Literature review', 'Experiment design', 'Results and figures', 'Writing and journal feedback'],
+  },
+  {
+    title: 'Assignments',
+    description: 'Stuck on a question? We explain the idea behind it, work through similar examples and check your reasoning.',
+    features: ['Python and statistics', 'Machine learning', 'Deep learning', 'Debugging'],
+  },
+  {
+    title: 'AI and ML training',
+    description: 'Hands-on teaching for one person or a whole class, built around things you make rather than slides you watch.',
+    features: ['Beginner to advanced', 'Generative AI and agents', 'Computer vision and language', 'College workshops'],
   },
 ];
 

@@ -1,5 +1,6 @@
 import { Fragment, type CSSProperties } from 'react';
 import CallToAction from '../components/CallToAction';
+import Lab from '../components/Lab';
 import PeriodicTable from '../components/PeriodicTable';
 import { compounds, elements } from '../data/elements';
 import { usePageMeta } from '../lib/usePageMeta';
@@ -24,6 +25,8 @@ const Technology = () => {
         </div>
         <PeriodicTable />
       </section>
+
+      <Lab />
 
       <section data-tone="light" className="tone above py-24 wide:py-40" aria-labelledby="compounds">
         <div className="wrap">

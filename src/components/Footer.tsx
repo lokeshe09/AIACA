@@ -5,6 +5,7 @@ import { useOfficeClock } from '../lib/hours';
 const pages = [
   { text: 'Services', to: '/services' },
   { text: 'Technology', to: '/technology' },
+  { text: 'Students and research', to: '/students' },
   { text: 'About', to: '/about' },
   { text: 'Contact', to: '/contact' },
 ];
@@ -15,7 +16,7 @@ const Footer = () => {
   const { time, open } = useOfficeClock();
 
   return (
-    <footer data-tone="dark" className="tone above">
+    <footer data-tone="black" className="tone above">
       <div className="wrap">
         <div className="grid gap-12 border-t border-white/15 py-16 sm:grid-cols-2 wide:grid-cols-[1.7fr_1fr_1.4fr_1.4fr] wide:py-20">
           <div>

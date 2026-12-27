@@ -1,0 +1,78 @@
+import { Link } from 'react-router-dom';
+import CallToAction from '../components/CallToAction';
+import Split from '../components/Split';
+import { studentHelp } from '../data/content';
+import { usePageMeta } from '../lib/usePageMeta';
+
+const Students = () => {
+  usePageMeta(
+    'Students and research | AICRAFTALCHEMY',
+    'AI and machine learning help for students: final-year project mentoring, research paper guidance, assignment help and hands-on training from AICRAFTALCHEMY in Hyderabad.',
+  );
+
+  return (
+    <>
+      <Split
+        tone="black"
+        media={
+          <img src="/photos/hall.webp" width={960} height={640} decoding="async" alt="A grand old library, its walls lined with books from floor to ceiling" />
+        }
+      >
+        <h1 className="display-xl">Learn AI by building it.</h1>
+        <p className="lead soft mt-6 max-w-[30rem]">
+          Projects, research papers, assignments and training for students, from the people who do this work every day.
+        </p>
+        <div className="mt-8 flex flex-wrap gap-3">
+          <Link to="/contact?service=students" className="btn btn-gold">
+            Ask for help
+          </Link>
+        </div>
+      </Split>
+
+      <section data-tone="light" className="tone above page-full" aria-labelledby="help">
+        <div className="wrap">
+          <h2 id="help" className="display-xl max-w-[9em]">
+            What we can help you with.
+          </h2>
+          <ul className="help">
+            {studentHelp.map((item) => (
+              <li key={item.title}>
+                <h3 className="display-m">{item.title}</h3>
+                <div>
+                  <p className="lead soft">{item.description}</p>
+                  <ul className="features">
+                    {item.features.map((feature) => (
+                      <li key={feature}>{feature}</li>
+                    ))}
+                  </ul>
+                </div>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+
+      <Split
+        tone="paper"
+        flip
+        media={
+          <img src="/photos/notes.webp" width={960} height={640} loading="lazy" decoding="async" alt="A laptop with an open notebook and pen beside it" />
+        }
+      >
+        <h2 className="display-l">It stays your work.</h2>
+        <p className="lead soft mt-6 max-w-[30rem]">
+          We teach, review and unblock. You write it, you submit it and you can defend it in the viva, because you
+          understand it. Tell us your college’s rules and we’ll keep to them.
+        </p>
+      </Split>
+
+      <CallToAction
+        title="Stuck? Show us."
+        text="Send your topic, your deadline and where you’ve got to. We’ll tell you what the next step is."
+        service="students"
+      />
+    </>
+  );
+};
+
+export default Students;

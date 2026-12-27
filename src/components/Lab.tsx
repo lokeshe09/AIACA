@@ -5,7 +5,7 @@ import { useInView } from '../lib/useInView';
 
 const BLUE = [70, 104, 255];
 const GOLD = [246, 176, 30];
-const DARK = [0, 47, 75];
+const DARK = [0, 0, 0];
 const MAX_POINTS = 420;
 
 /** For every level of certainty, the colour of the map. */
@@ -211,7 +211,7 @@ const Lab = () => {
   };
 
   return (
-    <section ref={box} data-tone="dark" className="tone lab above" aria-labelledby="lab-heading">
+    <section ref={box} data-tone="black" className="tone lab above" aria-labelledby="lab-heading">
       <canvas ref={map} width={FIELD.cols * 4} height={FIELD.rows * 4} className="lab-map" aria-hidden="true" />
       <canvas
         ref={dots}
@@ -236,7 +236,7 @@ const Lab = () => {
           it change its mind.
         </p>
         <div className="pointer-events-auto mt-6 flex flex-wrap items-center gap-2.5">
-          <div role="group" aria-label="Colour to paint with" className="flex gap-1 rounded-lg bg-[#00233A]/70 p-1">
+          <div role="group" aria-label="Colour to paint with" className="flex gap-1 rounded-lg bg-black/60 p-1">
             {([1, 0] as const).map((value) => (
               <button
                 key={value}

@@ -6,17 +6,13 @@ import { company } from '../data/content';
 const links = [
   { label: 'Services', to: '/services' },
   { label: 'Technology', to: '/technology' },
+  { label: 'Students', to: '/students' },
   { label: 'About', to: '/about' },
 ];
 
 const BAR_COLORS: Record<string, string> = {
-  dark: '#002F4B',
-  black: '#14110F',
-  gold: '#F6B01E',
-  red: '#D93A26',
-  madder: '#CF2F6E',
-  blue: '#2743E3',
-  green: '#0B7D55',
+  black: '#000000',
+  paper: '#F4F4F4',
 };
 
 /**
@@ -126,7 +122,7 @@ const Navbar = () => {
           <ul>
             {links.map((link) => (
               <li key={link.to}>
-                <NavLink to={link.to} className={({ isActive }) => `display-l block py-2 ${isActive ? 'text-ultramarine' : ''}`}>
+                <NavLink to={link.to} className={({ isActive }) => `display-l block py-2 ${isActive ? 'underline decoration-orpiment decoration-4 underline-offset-8' : ''}`}>
                   {link.label}
                 </NavLink>
               </li>

@@ -196,7 +196,6 @@ const PeriodicTable = () => {
       <div role="group" aria-label="Show one family" className="ptable-families">
         {families.map((item) => (
           <button key={item.id} type="button" aria-pressed={family === item.id} onClick={() => choose(item.id)}>
-            <span style={{ backgroundColor: item.color }} />
             {item.title}
           </button>
         ))}

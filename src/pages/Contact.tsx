@@ -1,9 +1,10 @@
 import { useRef, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import MatterStop from '../matter/MatterStop';
 import { company, officeHours, services, socialLinks } from '../data/content';
 import { useOfficeClock } from '../lib/hours';
 import { usePageMeta } from '../lib/usePageMeta';
+
+const options = [...services.map(({ slug, title }) => ({ slug, title })), { slug: 'students', title: 'Students and research' }];
 
 const Contact = () => {
   usePageMeta(
@@ -11,7 +12,7 @@ const Contact = () => {
     'Start an AI project with AICRAFTALCHEMY. Write to us by email or WhatsApp, or call +91 7661081043.',
   );
   const [params] = useSearchParams();
-  const asked = services.find((service) => service.slug === params.get('service'));
+  const asked = options.find((service) => service.slug === params.get('service'));
   const [name, setName] = useState('');
   const [service, setService] = useState(asked?.title ?? '');
   const [message, setMessage] = useState('');
@@ -43,20 +44,11 @@ const Contact = () => {
 
   return (
     <>
-      <section data-tone="light" className="wrap grid pt-24 wide:min-h-[86svh] wide:grid-cols-2 wide:items-center wide:pt-20">
-        <MatterStop
-          as="div"
-          shape="iris"
-          group="contact"
-          fit="box"
-          wide={{ x: 0, y: 0, size: 0.42 }}
-          narrow={{ x: 0, y: 0, size: 0.44 }}
-          className="matter-box !h-[34svh] wide:order-2 wide:!h-[68svh]"
-        />
-        <div className="above mt-4 wide:mt-0">
-          <h1 className="display-xl max-w-[6em]">Tell us what you want to build.</h1>
-          <p className="lead mt-6 max-w-[27rem] text-slate wide:mt-8">
-            You have our full attention. A few lines are enough to start, and we’ll reply with questions, ideas or a plan.
+      <section data-tone="light" className="tone above pb-6 pt-32 wide:pt-44">
+        <div className="wrap">
+          <h1 className="display-hero max-w-[8em]">Tell us what you want to build.</h1>
+          <p className="lead soft mt-6 max-w-[31rem] wide:mt-8">
+            A few lines are enough to start, and we’ll reply with questions, ideas or a plan.
           </p>
         </div>
       </section>
@@ -92,7 +84,7 @@ const Contact = () => {
                   className="field mt-2 h-[3rem] font-normal"
                 >
                   <option value="">I’m not sure yet</option>
-                  {services.map((option) => (
+                  {options.map((option) => (
                     <option key={option.slug}>{option.title}</option>
                   ))}
                 </select>

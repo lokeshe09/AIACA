@@ -16,19 +16,16 @@ export type FamilyId =
 
 export type Family = { id: FamilyId; title: string; service: string; color: string; ink: string };
 
-const WHITE = '#FFFFFF';
-const INK = '#06293F';
-
 export const families: Family[] = [
-  { id: 'agents', title: 'Agents', service: 'ai-agents', color: '#F6B01E', ink: INK },
-  { id: 'generative', title: 'Generative', service: 'generative-ai', color: '#CF2F6E', ink: WHITE },
-  { id: 'language', title: 'Language and voice', service: 'conversational-ai', color: '#CB3320', ink: WHITE },
-  { id: 'vision', title: 'Vision', service: 'computer-vision', color: '#0B7C8B', ink: WHITE },
-  { id: 'learning', title: 'Machine learning', service: 'machine-learning', color: '#3551EC', ink: WHITE },
-  { id: 'robotics', title: 'Robotics and edge', service: 'robotics', color: '#EE7A30', ink: INK },
-  { id: 'software', title: 'Software', service: 'custom-development', color: '#8445AB', ink: WHITE },
-  { id: 'infrastructure', title: 'Infrastructure', service: 'ai-infrastructure', color: '#0B7D55', ink: WHITE },
-  { id: 'trust', title: 'Security and trust', service: 'ai-security', color: '#E9EEF1', ink: INK },
+  { id: 'agents', title: 'Agents', service: 'ai-agents', color: '#1F1F1F', ink: '#FFFFFF' },
+  { id: 'generative', title: 'Generative', service: 'generative-ai', color: '#1F1F1F', ink: '#FFFFFF' },
+  { id: 'language', title: 'Language and voice', service: 'conversational-ai', color: '#1F1F1F', ink: '#FFFFFF' },
+  { id: 'vision', title: 'Vision', service: 'computer-vision', color: '#1F1F1F', ink: '#FFFFFF' },
+  { id: 'learning', title: 'Machine learning', service: 'machine-learning', color: '#1F1F1F', ink: '#FFFFFF' },
+  { id: 'robotics', title: 'Robotics and edge', service: 'robotics', color: '#1F1F1F', ink: '#FFFFFF' },
+  { id: 'software', title: 'Software', service: 'custom-development', color: '#1F1F1F', ink: '#FFFFFF' },
+  { id: 'infrastructure', title: 'Infrastructure', service: 'ai-infrastructure', color: '#1F1F1F', ink: '#FFFFFF' },
+  { id: 'trust', title: 'Security and trust', service: 'ai-security', color: '#1F1F1F', ink: '#FFFFFF' },
 ];
 
 type Entry = [symbol: string, name: string, use: string, words: string];
