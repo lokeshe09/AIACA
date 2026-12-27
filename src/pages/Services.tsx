@@ -5,7 +5,7 @@ import { services } from '../data/content';
 import { usePageMeta } from '../lib/usePageMeta';
 
 const wide = { x: 0.25, y: -0.02, size: 0.315 };
-const narrow = { x: 0.05, y: 0.17, size: 0.34 };
+const narrow = { x: 0.05, y: 0.18, size: 0.33 };
 
 const Services = () => {
   usePageMeta(
@@ -15,11 +15,18 @@ const Services = () => {
 
   return (
     <>
-      <MatterStop shape="stack" group="services" wide={wide} narrow={{ x: 0, y: -0.24, size: 0.37 }} className="hero">
+      <MatterStop
+        shape="stack"
+        group="services"
+        tone="light"
+        wide={wide}
+        narrow={{ x: 0, y: -0.24, size: 0.37 }}
+        className="hero"
+      >
         <div className="wrap hero-text">
           <h1 className="display-xl max-w-[6.6em]">Every layer of AI, from one team.</h1>
-          <p className="lead mt-6 max-w-[29rem] text-slate wide:mt-8">
-            Six services that work on their own or stack into a complete solution. Scroll to take them apart.
+          <p className="lead soft mt-6 max-w-[27rem] wide:mt-8">
+            Six services. Take one, or stack them into a complete solution. Scroll to pull them apart.
           </p>
         </div>
       </MatterStop>
@@ -30,16 +37,17 @@ const Services = () => {
           id={service.slug}
           shape="stack"
           group="services"
+          tone="light"
           focus={i}
           wide={wide}
           narrow={narrow}
-          className="panel"
+          className="panel panel-left"
         >
           <div className="panel-inner">
-            <div className="wrap">
-              <div className="max-w-[33rem]">
-                <h2 className="display-l">{service.title}</h2>
-                <p className="lead mt-4 text-slate wide:mt-6">{service.description}</p>
+            <div className="wrap panel-text">
+              <h2 className="display-l">{service.title}</h2>
+              <div className="panel-body">
+                <p className="lead soft">{service.description}</p>
                 <ul className="mt-5 grid grid-cols-2 gap-x-6 gap-y-1.5 text-[0.98rem] font-medium wide:mt-7">
                   {service.features.map((feature) => (
                     <li key={feature}>{feature}</li>

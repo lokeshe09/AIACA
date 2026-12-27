@@ -5,11 +5,13 @@
 
 export type Sample = { x: number; y: number; label: 0 | 1 };
 
-const SIZES = [2, 12, 8, 1];
+export const SIZES = [2, 12, 8, 1];
 
 export type Network = {
   train: (samples: Sample[]) => void;
   predict: (x: number, y: number) => number;
+  /** One list per layer: for every output, its input weights and then its bias. */
+  weights: () => Float32Array[];
 };
 
 export const createNetwork = (random: () => number = Math.random): Network => {
@@ -50,16 +52,18 @@ export const createNetwork = (random: () => number = Math.random): Network => {
     input[0] = x;
     input[1] = y;
     let previous = input;
-    layers.forEach((layer, index) => {
+    const last = layers.length - 1;
+    for (let l = 0; l <= last; l++) {
+      const layer = layers[l];
       const { inputs, outputs, w, out } = layer;
       for (let o = 0; o < outputs; o++) {
         const row = o * (inputs + 1);
         let sum = w[row + inputs];
         for (let i = 0; i < inputs; i++) sum += w[row + i] * previous[i];
-        out[o] = index === layers.length - 1 ? 1 / (1 + Math.exp(-sum)) : Math.tanh(sum);
+        out[o] = l === last ? 1 / (1 + Math.exp(-sum)) : Math.tanh(sum);
       }
       previous = out;
-    });
+    }
     return previous[0];
   };
 
@@ -100,7 +104,7 @@ export const createNetwork = (random: () => number = Math.random): Network => {
     }
   };
 
-  return { train, predict: forward };
+  return { train, predict: forward, weights: () => layers.map((layer) => layer.w.slice()) };
 };
 
 /** Three classic test problems, from easy to hard. Coordinates are about -1 to 1. */

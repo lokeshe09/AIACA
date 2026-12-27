@@ -1,16 +1,9 @@
-import { useEffect, useRef, useState } from 'react';
+import { useRef, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import MatterStop from '../matter/MatterStop';
-import { company, officeHours, openingHours, services, socialLinks } from '../data/content';
+import { company, officeHours, services, socialLinks } from '../data/content';
+import { useOfficeClock } from '../lib/hours';
 import { usePageMeta } from '../lib/usePageMeta';
-
-const isOpenNow = () => {
-  // India is 5½ hours ahead of UTC all year round.
-  const india = new Date(Date.now() + 5.5 * 60 * 60 * 1000);
-  const hours = openingHours[india.getUTCDay()];
-  const now = india.getUTCHours() + india.getUTCMinutes() / 60;
-  return hours !== null && now >= hours[0] && now < hours[1];
-};
 
 const Contact = () => {
   usePageMeta(
@@ -22,13 +15,8 @@ const Contact = () => {
   const [name, setName] = useState('');
   const [service, setService] = useState(asked?.title ?? '');
   const [message, setMessage] = useState('');
-  const [open, setOpen] = useState(isOpenNow);
+  const { open, time } = useOfficeClock();
   const form = useRef<HTMLFormElement>(null);
-
-  useEffect(() => {
-    const timer = window.setInterval(() => setOpen(isOpenNow()), 60_000);
-    return () => window.clearInterval(timer);
-  }, []);
 
   const send = (channel: 'whatsapp' | 'email') => {
     if (!form.current?.reportValidity()) return;
@@ -55,10 +43,10 @@ const Contact = () => {
 
   return (
     <>
-      <section className="wrap grid pt-24 wide:min-h-[86svh] wide:grid-cols-2 wide:items-center wide:pt-20">
+      <section data-tone="light" className="wrap grid pt-24 wide:min-h-[86svh] wide:grid-cols-2 wide:items-center wide:pt-20">
         <MatterStop
           as="div"
-          shape="bubble"
+          shape="iris"
           group="contact"
           fit="box"
           wide={{ x: 0, y: 0, size: 0.42 }}
@@ -67,13 +55,13 @@ const Contact = () => {
         />
         <div className="above mt-4 wide:mt-0">
           <h1 className="display-xl max-w-[6em]">Tell us what you want to build.</h1>
-          <p className="lead mt-6 max-w-[29rem] text-slate wide:mt-8">
-            A few lines are enough to start. We’ll reply with questions, ideas or a plan.
+          <p className="lead mt-6 max-w-[27rem] text-slate wide:mt-8">
+            You have our full attention. A few lines are enough to start, and we’ll reply with questions, ideas or a plan.
           </p>
         </div>
       </section>
 
-      <section className="above bg-white pb-24 pt-14 wide:pb-36 wide:pt-10">
+      <section data-tone="light" className="tone above pb-24 pt-14 wide:pb-36 wide:pt-10">
         <div className="wrap grid gap-14 wide:grid-cols-[1.25fr_1fr] wide:gap-20">
           <form
             ref={form}
@@ -123,10 +111,10 @@ const Contact = () => {
               />
             </label>
             <div className="mt-7 flex flex-wrap gap-3">
-              <button type="submit" className="btn btn-ink">
+              <button type="submit" className="btn btn-solid">
                 Send on WhatsApp
               </button>
-              <button type="button" onClick={() => send('email')} className="btn btn-line">
+              <button type="button" onClick={() => send('email')} className="btn btn-outline bg-white">
                 Send by email
               </button>
             </div>
@@ -163,7 +151,7 @@ const Contact = () => {
                   </div>
                 ))}
               </dl>
-              <p className="mt-3 text-[0.95rem] text-slate">Times are in India Standard Time.</p>
+              <p className="mt-3 text-[0.95rem] text-slate">It’s {time} in Hyderabad.</p>
             </div>
             <ul className="flex flex-wrap gap-x-6 gap-y-2">
               {socialLinks.map((social) => (

@@ -13,6 +13,8 @@ export type StopConfig = {
   narrow: Place;
   /** Active slab when the shape is the service stack. */
   focus: number;
+  /** Shapes this stop will change into later, so they can be prepared. */
+  also?: ShapeId[];
 };
 
 export type Stop = { el: HTMLElement; config: StopConfig };

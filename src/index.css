@@ -29,12 +29,9 @@
     text-wrap: pretty;
   }
   :focus-visible {
-    outline: 2px solid #2743e3;
+    outline: 2px solid currentColor;
     outline-offset: 3px;
     border-radius: 4px;
-  }
-  .on-dark :focus-visible {
-    outline-color: #f6b01e;
   }
   ::selection {
     background: #f6b01e;
@@ -44,16 +41,77 @@
 
 @layer components {
   .wrap {
-    @apply mx-auto w-full max-w-[1440px] px-5 wide:px-12;
+    @apply mx-auto w-full max-w-[1600px] px-5 wide:px-12;
+  }
+
+  /* ------------------------------- Tones ------------------------------- */
+  /* A section sets its tone; text, buttons and the menu bar follow. */
+  [data-tone] {
+    --bg: #ffffff;
+    --fg: #06293f;
+    --soft: #4a6374;
+  }
+  [data-tone='dark'] {
+    --bg: #002f4b;
+    --fg: #ffffff;
+    --soft: rgb(255 255 255 / 0.8);
+  }
+  [data-tone='black'] {
+    --bg: #14110f;
+    --fg: #ffffff;
+    --soft: rgb(255 255 255 / 0.78);
+  }
+  [data-tone='gold'] {
+    --bg: #f6b01e;
+    --fg: #06293f;
+    --soft: #06293f;
+  }
+  [data-tone='red'] {
+    --bg: #d93a26;
+    --fg: #ffffff;
+    --soft: #ffffff;
+  }
+  .tone {
+    background-color: var(--bg);
+    color: var(--fg);
+  }
+  .soft {
+    color: var(--soft);
+  }
+
+  /* ------------------------------ Menu bar ----------------------------- */
+  .menu-bar {
+    @apply fixed inset-x-0 top-0 z-50;
+    background-color: var(--bg);
+    color: var(--fg);
+    transition: background-color 0.3s, color 0.3s;
+  }
+  .menu-bar.is-clear {
+    background-color: transparent;
+  }
+  .menu-link {
+    @apply py-2 font-medium;
+    background: linear-gradient(currentColor, currentColor) 0 calc(100% - 0.35rem) / 0 1.5px no-repeat;
+    transition: background-size 0.3s cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+  .menu-link:hover,
+  .menu-link.active {
+    background-size: 100% 1.5px;
   }
 
   /* ------------------------------- Type -------------------------------- */
+  .display-hero,
   .display-xl,
   .display-l,
   .display-m {
     font-stretch: 112%;
     font-weight: 560;
     letter-spacing: -0.035em;
+  }
+  .display-hero {
+    font-size: clamp(2.2rem, 11.9vw, 5.5rem);
+    line-height: 0.95;
+    letter-spacing: -0.042em;
   }
   .display-xl {
     font-size: clamp(2.75rem, 1.1rem + 6.3vw, 7rem);
@@ -89,31 +147,24 @@
   .btn:active {
     transform: scale(0.98);
   }
-  .btn-ink {
-    @apply bg-ink text-white;
+  .btn-solid {
+    background-color: var(--fg);
+    color: var(--bg);
   }
-  .btn-ink:hover {
-    @apply bg-ultramarine;
+  .btn-solid:hover {
+    background-color: color-mix(in srgb, var(--fg) 84%, var(--bg));
   }
-  .btn-line {
-    @apply bg-white text-ink;
-    box-shadow: inset 0 0 0 1.5px #b7c5cd;
+  .btn-outline {
+    box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--fg) 38%, transparent);
   }
-  .btn-line:hover {
-    box-shadow: inset 0 0 0 1.5px #06293f;
+  .btn-outline:hover {
+    box-shadow: inset 0 0 0 1.5px var(--fg);
   }
   .btn-gold {
     @apply bg-orpiment text-ink;
   }
   .btn-gold:hover {
     @apply bg-white;
-  }
-  .btn-glass {
-    @apply text-white;
-    box-shadow: inset 0 0 0 1.5px rgb(255 255 255 / 0.4);
-  }
-  .btn-glass:hover {
-    box-shadow: inset 0 0 0 1.5px #fff;
   }
   .link {
     text-decoration: underline;
@@ -158,8 +209,55 @@
     padding-bottom: 4rem;
   }
 
-  .panel {
+  /* The tagline: text stays put while three tall acts scroll past behind it. */
+  .opening {
+    transition: background-color 0.9s, color 0.9s;
+  }
+  .opening-stage {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    height: 100svh;
+    margin-bottom: -100svh;
+    padding-top: 6.25rem;
+  }
+  .opening-acts > :first-child {
+    height: 115svh;
+  }
+  .opening-acts > :nth-child(2) {
+    height: 105svh;
+  }
+  .opening-acts > :last-child {
     height: 135svh;
+  }
+  .opening-line {
+    display: block;
+    white-space: nowrap;
+    opacity: 0.26;
+    transition: opacity 0.6s;
+  }
+  .opening-line.is-lit {
+    opacity: 1;
+  }
+  .opening-notes {
+    display: grid;
+    max-width: 27rem;
+    margin-block: 1.5rem;
+  }
+  .opening-notes > p {
+    grid-area: 1 / 1;
+    opacity: 0;
+    transform: translateY(0.75rem);
+    transition: opacity 0.35s, transform 0.5s cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+  .opening-notes > p.is-lit {
+    opacity: 1;
+    transform: none;
+    transition-delay: 0.2s;
+  }
+
+  .panel {
+    height: 140svh;
     view-timeline-name: --panel;
   }
   .panel-inner {
@@ -168,103 +266,167 @@
     z-index: 2;
     height: 100svh;
     display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    padding-bottom: clamp(1.25rem, 4svh, 2.5rem);
+  }
+  .panel-body {
+    margin-top: 1rem;
+    max-width: 34rem;
+  }
+  .caption {
+    @apply mx-auto mt-5 w-full px-5 text-sm;
+    color: var(--soft);
+  }
+
+  .closing {
+    min-height: 100svh;
+    display: flex;
     align-items: flex-end;
-    padding-bottom: clamp(1.5rem, 6svh, 4rem);
+    padding-block: 6rem 4rem;
   }
 
   /* Without WebGL each shape becomes a plain disc of its pigment. */
   .no-matter .hero,
+  .no-matter .closing,
   .no-matter .panel-inner,
+  .no-matter .opening-acts > *,
   .no-matter .matter-box {
     background: radial-gradient(circle at 50% 28%, var(--pigment) 0 5.5rem, transparent 5.6rem) no-repeat;
   }
 
   @media (min-width: 900px) {
-    .hero {
+    .display-hero {
+      font-size: clamp(3.5rem, min(7.7vw, 17svh), 9.5rem);
+    }
+    .display-xl {
+      font-size: clamp(3.25rem, min(1.1rem + 6.1vw, 15svh), 7.5rem);
+    }
+    .hero,
+    .closing {
       align-items: center;
     }
     .hero-text {
       padding-top: 6rem;
     }
+    .opening-stage {
+      display: flex;
+      align-items: center;
+      padding-top: 3.5rem;
+    }
+    .opening-notes {
+      margin-block: clamp(1.25rem, 4svh, 2.25rem);
+    }
     .panel {
-      height: 145svh;
+      height: 150svh;
     }
     .panel-inner {
-      align-items: center;
+      justify-content: center;
       padding-bottom: 0;
+    }
+    .panel-text > h3,
+    .panel-text > h2,
+    .panel-left .panel-body {
+      max-width: 44%;
+    }
+    .panel-body {
+      margin-top: 1.75rem;
+    }
+    .panel-left .panel-body {
+      max-width: min(40%, 34rem);
+    }
+    .panel-right .panel-text {
+      padding-left: 54%;
+    }
+    .panel-right .panel-text > h3 {
+      max-width: none;
+    }
+    .panel-base .panel-inner {
+      justify-content: flex-end;
+      padding-bottom: clamp(2rem, 8svh, 5rem);
+    }
+    .panel-base .panel-text {
+      display: grid;
+      grid-template-columns: 1.25fr 1fr;
+      align-items: end;
+      gap: 4rem;
+    }
+    .panel-base .panel-text > h3 {
+      max-width: 11em;
+      font-size: clamp(2.35rem, min(1rem + 3vw, 8.4svh), 4rem);
+    }
+    .panel-base .panel-body {
+      margin-top: 0;
+    }
+    .caption {
+      position: absolute;
+      right: 3rem;
+      bottom: 1.75rem;
+      width: 15rem;
+      margin: 0;
+      padding: 0;
+      text-align: right;
+      text-wrap: balance;
+    }
+    .panel-right .caption {
+      right: auto;
+      left: 3rem;
+      text-align: left;
+    }
+    .panel-base .caption {
+      top: 6.5rem;
+      bottom: auto;
     }
     .matter-box {
       height: 68svh;
     }
     .no-matter .hero,
-    .no-matter .panel-inner {
+    .no-matter .closing,
+    .no-matter .panel-inner,
+    .no-matter .opening-acts > * {
       background-image: radial-gradient(circle at 75% 50%, var(--pigment) 0 11rem, transparent 11.1rem);
     }
     .no-matter .panel-right .panel-inner {
       background-image: radial-gradient(circle at 25% 50%, var(--pigment) 0 11rem, transparent 11.1rem);
     }
+    .no-matter .panel-base .panel-inner {
+      background-image: radial-gradient(circle at 50% 34%, var(--pigment) 0 9rem, transparent 9.1rem);
+    }
   }
 
-  /* ------------------------------- Tiles ------------------------------- */
-  .tile {
-    @apply relative z-[2] flex flex-col overflow-hidden rounded-2xl p-6 wide:p-8;
-    min-height: 25rem;
+  /* -------------------------------- Lab -------------------------------- */
+  .lab {
+    min-height: max(100svh, 58rem);
+    overflow: hidden;
   }
-
-  /* A flat stack of server slabs, opened up on hover. */
-  .slabs {
-    position: absolute;
-    left: 50%;
-    top: 58%;
-    width: 11rem;
-    height: 11rem;
-    transform-style: preserve-3d;
-    transform: translate(-50%, -50%) rotateX(58deg) rotateZ(-45deg);
-  }
-  .slab {
+  .lab-map {
     position: absolute;
     inset: 0;
-    border-radius: 1.25rem;
-    transform: translateZ(calc((var(--i) - 1.5) * 2.1rem));
-    transition: transform 0.6s cubic-bezier(0.2, 0.8, 0.2, 1);
+    width: 100%;
+    height: 100%;
+    cursor: crosshair;
+    touch-action: pan-y;
   }
-  .tile:hover .slab {
-    transform: translateZ(calc((var(--i) - 1.5) * 3.2rem));
-  }
-
-  .wire {
-    stroke-dasharray: 3 9;
-    stroke-linecap: round;
-  }
-  .tile:hover .wire {
-    animation: wire 0.7s linear infinite;
-  }
-
-  .redact {
+  .lab-text {
     position: relative;
-    white-space: nowrap;
+    padding-block: 6rem;
+    pointer-events: none;
   }
-  .redact::after {
-    content: '';
-    position: absolute;
-    inset: 0.08em -0.12em;
-    border-radius: 0.2em;
-    background: #06293f;
-    transform-origin: left;
-    transform: scaleX(0);
-    transition: transform 0.45s cubic-bezier(0.6, 0, 0.2, 1) calc(var(--i, 0) * 90ms);
+  .lab-graph {
+    display: none;
   }
-  .is-redacted .redact::after {
-    transform: scaleX(1);
-  }
-
-  .frames {
-    perspective: 1100px;
-  }
-  .frames-body {
-    transform-style: preserve-3d;
-    transform: rotateX(calc(8deg + var(--ry, 0) * -9deg)) rotateY(calc(-20deg + var(--rx, 0) * 14deg));
-    transition: transform 0.35s cubic-bezier(0.2, 0.7, 0.2, 1);
+  @media (min-width: 900px) {
+    .lab {
+      min-height: max(100svh, 45rem);
+      display: flex;
+      align-items: center;
+    }
+    .lab-graph {
+      display: block;
+      width: min(30vw, 27rem);
+      height: clamp(8rem, 21svh, 12.5rem);
+      margin-top: 2rem;
+    }
   }
 
   /* ------------------------------ Elements ----------------------------- */
@@ -282,26 +444,6 @@
     outline-offset: 2px;
   }
 
-  .scene {
-    perspective: 1500px;
-    view-timeline-name: --scene;
-  }
-
-  /* ------------------------------ Disclosure --------------------------- */
-  .fold {
-    display: grid;
-    grid-template-rows: 0fr;
-    visibility: hidden;
-    transition: grid-template-rows 0.4s cubic-bezier(0.2, 0.8, 0.2, 1), visibility 0.4s;
-  }
-  .fold > div {
-    overflow: hidden;
-  }
-  .fold.is-open {
-    grid-template-rows: 1fr;
-    visibility: visible;
-  }
-
   /* -------------------------------- Form ------------------------------- */
   .field {
     @apply w-full rounded-lg bg-white px-4 py-3 text-base text-ink;
@@ -316,25 +458,11 @@
     box-shadow: inset 0 0 0 2.5px #2743e3;
   }
 
-  .bubble-in {
-    animation: bubble-in 0.4s cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
-  }
   .menu-in {
     animation: menu-in 0.25s ease-out;
   }
 }
 
-@keyframes wire {
-  to {
-    stroke-dashoffset: -24;
-  }
-}
-@keyframes bubble-in {
-  from {
-    opacity: 0;
-    transform: translateY(10px) scale(0.97);
-  }
-}
 @keyframes menu-in {
   from {
     opacity: 0;
@@ -362,15 +490,6 @@
     background-position: 0% 0;
   }
 }
-@keyframes lay-flat {
-  from {
-    transform: translateY(40px) rotateX(42deg) scale(0.94);
-  }
-  to {
-    transform: none;
-  }
-}
-
 /* Scroll-linked effects run on the browser's own timeline, not in JavaScript. */
 @media (prefers-reduced-motion: no-preference) {
   @supports (animation-timeline: view()) {
@@ -383,11 +502,15 @@
       animation-range: cover 0% cover 100%;
     }
     .read {
+      --unread: #b4c3cc;
       view-timeline-name: --read;
+    }
+    .read-light {
+      --unread: #2f5a75;
     }
     .read > span {
       color: transparent;
-      background-image: linear-gradient(90deg, #06293f 0 49.5%, #b4c3cc 50.5% 100%);
+      background-image: linear-gradient(90deg, var(--fg) 0 49.5%, var(--unread) 50.5% 100%);
       background-size: 200% 100%;
       -webkit-background-clip: text;
       background-clip: text;
@@ -397,15 +520,6 @@
       animation-fill-mode: both;
       animation-timeline: --read;
       animation-range: cover 22% cover 62%;
-    }
-    .scene > .scene-body {
-      animation-name: lay-flat;
-      animation-duration: 1ms;
-      animation-timing-function: linear;
-      animation-fill-mode: both;
-      animation-timeline: --scene;
-      animation-range: entry 0% cover 42%;
-      transform-origin: 50% 100%;
     }
   }
 }
@@ -417,5 +531,76 @@
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
+  }
+}
+
+/*
+ * Short, wide screens, such as a phone held sideways: text sits beside the
+ * shape and is set smaller. The renderer uses the same condition.
+ */
+@media (min-width: 560px) and (max-height: 540px) {
+  .hero .display-xl,
+  .closing .display-xl,
+  .panel .display-xl {
+    font-size: clamp(2rem, 11svh, 3.4rem);
+  }
+  .opening .display-hero {
+    font-size: clamp(2.1rem, 13svh, 4rem);
+  }
+  .panel .panel-text > h2,
+  .panel .panel-text > h3 {
+    font-size: clamp(1.6rem, 8.4svh, 2.6rem);
+  }
+  .opening .lead,
+  .hero .lead,
+  .closing .lead,
+  .panel .lead {
+    margin-top: 0.8rem;
+    font-size: 1.02rem;
+  }
+  .opening .opening-notes {
+    margin-block: 0 1.1rem;
+  }
+  .panel .panel-body {
+    margin-top: 0;
+  }
+  .panel .panel-body ul,
+  .panel .panel-body ul + p,
+  .panel .panel-body .lead + p {
+    margin-top: 0.8rem;
+    font-size: 0.92rem;
+  }
+  .hero .hero-text,
+  .opening .opening-stage,
+  .closing {
+    padding-top: 4.75rem;
+    padding-bottom: 1rem;
+  }
+  .hero .wrap > div,
+  .closing .wrap > div {
+    margin-top: 1.1rem;
+  }
+  .panel .panel-inner {
+    justify-content: center;
+    padding-top: 4rem;
+    padding-bottom: 0;
+  }
+  .panel .caption {
+    display: none;
+  }
+}
+@media (min-width: 560px) and (max-width: 899.98px) and (max-height: 540px) {
+  .hero,
+  .closing {
+    align-items: center;
+  }
+  .opening .opening-notes,
+  .hero .lead,
+  .closing .lead,
+  .panel .panel-text > * {
+    max-width: 46vw;
+  }
+  .panel-right .panel-text {
+    padding-left: 54%;
   }
 }

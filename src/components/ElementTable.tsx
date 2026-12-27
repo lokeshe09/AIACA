@@ -1,4 +1,3 @@
-import { Link } from 'react-router-dom';
 import { elementGroups, type Element, type ElementGroup } from '../data/content';
 
 const tones: Record<ElementGroup['tone'], string> = {
@@ -15,7 +14,7 @@ const Face = ({ element }: { element: Element }) => (
   </>
 );
 
-type Props = { selected?: string; onSelect?: (symbol: string) => void };
+type Props = { selected: string; onSelect: (symbol: string) => void };
 
 /** Our technologies as a periodic table: one row per family. */
 const ElementTable = ({ selected, onSelect }: Props) => (
@@ -26,20 +25,14 @@ const ElementTable = ({ selected, onSelect }: Props) => (
         <ul className="grid grid-cols-3 gap-2 sm:grid-cols-6 wide:gap-3">
           {group.items.map((element) => (
             <li key={element.symbol}>
-              {onSelect ? (
-                <button
-                  type="button"
-                  aria-pressed={selected === element.symbol}
-                  onClick={() => onSelect(element.symbol)}
-                  className={`element w-full ${tones[group.tone]}`}
-                >
-                  <Face element={element} />
-                </button>
-              ) : (
-                <Link to={`/skills?element=${element.symbol}`} className={`element ${tones[group.tone]}`}>
-                  <Face element={element} />
-                </Link>
-              )}
+              <button
+                type="button"
+                aria-pressed={selected === element.symbol}
+                onClick={() => onSelect(element.symbol)}
+                className={`element w-full ${tones[group.tone]}`}
+              >
+                <Face element={element} />
+              </button>
             </li>
           ))}
         </ul>

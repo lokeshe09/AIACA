@@ -1,12 +1,11 @@
-import { BrowserRouter, Route, Routes } from 'react-router-dom';
+import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import Navbar from './components/Navbar';
 import Footer from './components/Footer';
 import ScrollManager from './components/ScrollManager';
 import MatterCanvas from './matter/MatterCanvas';
 import Home from './pages/Home';
-import Projects from './pages/Projects';
 import Services from './pages/Services';
-import Skills from './pages/Skills';
+import Technology from './pages/Technology';
 import About from './pages/About';
 import Contact from './pages/Contact';
 import NotFound from './pages/NotFound';
@@ -25,11 +24,13 @@ function App() {
       <main id="main" tabIndex={-1} className="outline-none">
         <Routes>
           <Route path="/" element={<Home />} />
-          <Route path="/projects" element={<Projects />} />
           <Route path="/services" element={<Services />} />
-          <Route path="/skills" element={<Skills />} />
+          <Route path="/technology" element={<Technology />} />
           <Route path="/about" element={<About />} />
           <Route path="/contact" element={<Contact />} />
+          {/* Addresses from the previous website. */}
+          <Route path="/projects" element={<Navigate to="/services" replace />} />
+          <Route path="/skills" element={<Navigate to="/technology" replace />} />
           <Route path="*" element={<NotFound />} />
         </Routes>
       </main>

@@ -1,3 +1,5 @@
+import { words, type Word } from './words';
+
 /**
  * Geometry for the pigment grains.
  *
@@ -11,19 +13,28 @@
  */
 
 export type ShapeId =
+  | 'iris'
   | 'swirl'
-  | 'bubble'
-  | 'face'
-  | 'leaf'
-  | 'network'
-  | 'docs'
   | 'gold'
+  | 'terrain'
+  | 'helloTe'
+  | 'helloHi'
+  | 'helloEn'
+  | 'helloAr'
+  | 'face'
+  | 'network'
+  | 'chip'
+  | 'fingerprint'
+  | 'ore'
+  | 'lattice'
+  | 'layers'
+  | 'gem'
   | 'stack'
   | 'charminar';
 
 export const STRIDE = 16;
 
-type Vec3 = [number, number, number];
+export type Vec3 = [number, number, number];
 
 const TAU = Math.PI * 2;
 
@@ -76,6 +87,67 @@ const createPose = (yaw: number, pitch: number, roll = 0) => {
 type Grain = { p: Vec3; n: Vec3; tone: number };
 type Sampler = (rnd: Random, index: number) => Grain;
 
+/* ----------------------------------- Iris ---------------------------------- */
+/** The coloured part of an eye, seen close up. The renderer turns it to look around. */
+export const PUPIL = 0.34;
+const iris = (): Sampler => {
+  const rnd0 = createRandom(31);
+  const fibres = 150;
+  const phase = Array.from({ length: fibres }, () => rnd0() * TAU);
+  const height = Array.from({ length: fibres }, () => rnd0());
+  const dome = (r: number) => 0.62 * Math.sqrt(1 - Math.min(0.96, r * r * 0.55)) - 0.42;
+
+  return (rnd) => {
+    const pick = rnd();
+    if (pick < 0.13) {
+      const r = Math.sqrt(rnd()) * PUPIL;
+      const a = rnd() * TAU;
+      const [c, s] = [Math.cos(a), Math.sin(a)];
+      return {
+        p: [c * r, s * r, dome(PUPIL) - 0.03 - 0.12 * (1 - r / PUPIL)],
+        n: normalize([-c * r * 1.6, -s * r * 1.6, 1]),
+        tone: 4,
+      };
+    }
+    if (pick < 0.155) {
+      // A curved glint of light on the cornea, and a faint one opposite.
+      const main = rnd() < 0.86;
+      const bend = rnd() * 2 - 1;
+      const a = main ? 2.3 + bend * 0.42 : -0.75 + bend * 0.2;
+      const half = (main ? 0.075 : 0.022) * Math.sqrt(1 - bend * bend);
+      const r = 0.47 + (rnd() * 2 - 1) * half;
+      return { p: [Math.cos(a) * r, Math.sin(a) * r, 0.3], n: [-0.42, 0.71, 0.56], tone: 5 };
+    }
+    if (pick < 0.19) {
+      const r = 1 + Math.pow(rnd(), 2.6) * 0.5;
+      const a = rnd() * TAU;
+      return { p: [Math.cos(a) * r, Math.sin(a) * r, (rnd() - 0.5) * 0.3], n: onSphere(rnd), tone: Math.floor(rnd() * 3) };
+    }
+    const f = Math.floor(rnd() * fibres);
+    const r = Math.sqrt(PUPIL * PUPIL + rnd() * (1 - PUPIL * PUPIL));
+    if (pick < 0.44) {
+      // The darker layer that shows between the fibres.
+      const a = rnd() * TAU;
+      const [c, s] = [Math.cos(a), Math.sin(a)];
+      const tone = r < 0.47 ? 1 : 3;
+      return { p: [c * r, s * r, dome(r) - 0.045], n: normalize([c * r * 0.5, s * r * 0.5, 0.9]), tone };
+    }
+    const across = (rnd() + rnd() + rnd() - 1.5) / 1.5;
+    const wave = 0.03 * Math.sin(r * 9 + phase[f]) + 0.012 * Math.sin(r * 24 + phase[f] * 2);
+    const a = ((f + 0.5 + across * 0.72) / fibres) * TAU + wave;
+    const [c, s] = [Math.cos(a), Math.sin(a)];
+    const frill = Math.exp(-Math.pow((r - 0.53) / 0.05, 2));
+    const z = dome(r) + (1 - across * across) * (0.02 + 0.045 * height[f]) + frill * 0.05;
+    const edge = r + (height[f] - 0.5) * 0.17 + 0.03 * Math.sin(f * 2.4);
+    const tone = edge < 0.52 ? 2 : edge < 0.64 ? 1 : r < 0.93 + 0.03 * height[f] ? 0 : 3;
+    return {
+      p: [c * r, s * r, z],
+      n: normalize([-s * across * 0.95 + c * r * 0.5, c * across * 0.95 + s * r * 0.5, 0.85]),
+      tone,
+    };
+  };
+};
+
 /* ---------------------------------- Swirl ---------------------------------- */
 /** Five pigments being stirred together: one spiral arm per colour. */
 const swirl = (): Sampler => {
@@ -102,56 +174,127 @@ const swirl = (): Sampler => {
   };
 };
 
-/* ---------------------------------- Bubble --------------------------------- */
-/** A soft chat bubble with three typing dots. */
-const bubble = (): Sampler => {
-  const pose = createPose(-0.42, 0.1, 0.04);
-  const [hx, hy, radius, bevel, depth] = [1, 0.68, 0.34, 0.34, 0.3];
-  const cy = 0.16;
-
-  // Distance to the outline (negative inside): rounded box joined with a tail.
-  const outline = (x: number, y: number) => {
-    const qx = Math.abs(x) - hx + radius;
-    const qy = Math.abs(y - cy) - hy + radius;
-    const box = Math.hypot(Math.max(qx, 0), Math.max(qy, 0)) + Math.min(Math.max(qx, qy), 0) - radius;
-    // Tail: a cone that narrows from the body to the bottom-left tip.
-    const [ax, ay, bx, by] = [-0.42, -0.25, -0.78, -0.92];
-    const [dx, dy] = [bx - ax, by - ay];
-    const t = clamp(((x - ax) * dx + (y - ay) * dy) / (dx * dx + dy * dy), 0, 1);
-    const tail = Math.hypot(x - ax - dx * t, y - ay - dy * t) - (0.28 * (1 - t) + 0.035);
-    const k = 0.12;
-    const h = clamp(0.5 + (0.5 * (tail - box)) / k, 0, 1);
-    return tail * (1 - h) + box * h - k * h * (1 - h);
-  };
-
-  const height = (x: number, y: number) => {
-    const inside = clamp(-outline(x, y) / bevel, 0, 1);
-    return depth * Math.sqrt(1 - (1 - inside) * (1 - inside));
-  };
-
+/* --------------------------------- Terrain --------------------------------- */
+/** The error of a model as a landscape, and the path training takes down it. */
+const TERRAIN_POSE = createPose(-0.42, 0.62);
+const terrainHeight = (x: number, z: number) =>
+  0.2 * (x - 0.3) * (x - 0.3) +
+  0.26 * z * z +
+  0.13 * Math.sin(3 * x + 0.7) * Math.cos(2.8 * z + 0.3) +
+  0.065 * Math.sin(6.1 * x - 1.1) * Math.sin(5.3 * z + 0.9) -
+  0.42 * Math.exp(-(Math.pow(x - 0.52, 2) + Math.pow(z - 0.18, 2)) / 0.13) -
+  0.12;
+const terrainPath = (): Vec3[] => {
+  const path: Vec3[] = [];
+  let [x, z, vx, vz] = [-1.42, -0.62, 0, 0];
+  const e = 0.004;
+  for (let i = 0; i < 1500; i++) {
+    path.push([x, terrainHeight(x, z), z]);
+    const gx = (terrainHeight(x + e, z) - terrainHeight(x - e, z)) / (2 * e);
+    const gz = (terrainHeight(x, z + e) - terrainHeight(x, z - e)) / (2 * e);
+    vx = vx * 0.955 - gx * 0.0011;
+    vz = vz * 0.955 - gz * 0.0011;
+    x += vx;
+    z += vz;
+    if (i > 40 && Math.hypot(vx, vz) < 0.00012) break;
+  }
+  return path;
+};
+const terrain = (): Sampler => {
+  const path = terrainPath();
+  const end = path[path.length - 1];
+  const [halfX, halfZ] = [1.7, 1.05];
   return (rnd) => {
-    if (rnd() < 0.13) {
-      const dot = Math.floor(rnd() * 3) - 1;
-      const n = onSphere(rnd);
-      n[2] = Math.abs(n[2]);
-      const r = 0.145;
-      return { p: pose([dot * 0.46 + n[0] * r, cy + n[1] * r, depth - 0.02 + n[2] * r]), n: pose(n), tone: 1 };
+    const pick = rnd();
+    const dir = onSphere(rnd);
+    if (pick < 0.02) {
+      const r = 0.085;
+      return {
+        p: TERRAIN_POSE([end[0] + dir[0] * r, end[1] + r + dir[1] * r, end[2] + dir[2] * r]),
+        n: TERRAIN_POSE(dir),
+        tone: 5,
+      };
     }
+    if (pick < 0.065) {
+      const at = path[Math.floor(rnd() * path.length)];
+      const r = 0.017;
+      return {
+        p: TERRAIN_POSE([at[0] + dir[0] * r, at[1] + 0.02 + dir[1] * r, at[2] + dir[2] * r]),
+        n: TERRAIN_POSE(dir),
+        tone: 5,
+      };
+    }
+    // The edge of the map is torn, not cut.
     let x = 0;
-    let y = 0;
-    for (let i = 0; i < 40; i++) {
-      x = (rnd() * 2 - 1) * 1.02;
-      y = -0.98 + rnd() * 1.84;
-      if (outline(x, y) < 0) break;
+    let z = 0;
+    for (let i = 0; i < 8; i++) {
+      x = (rnd() * 2 - 1) * halfX;
+      z = (rnd() * 2 - 1) * halfZ;
+      const rim = Math.max(Math.abs(x) / halfX, Math.abs(z) / halfZ);
+      if (rim < 0.88 + 0.07 * Math.sin(x * 7 + z * 4) + 0.05 * rnd()) break;
     }
-    const e = 0.012;
-    const front = rnd() < 0.68;
-    const z = height(x, y);
-    const nx = -(height(x + e, y) - height(x - e, y)) / (2 * e);
-    const ny = -(height(x, y + e) - height(x, y - e)) / (2 * e);
+    const y = terrainHeight(x, z);
+    const e = 0.01;
+    const n = normalize([
+      -(terrainHeight(x + e, z) - terrainHeight(x - e, z)) / (2 * e),
+      1,
+      -(terrainHeight(x, z + e) - terrainHeight(x, z - e)) / (2 * e),
+    ]);
+    const level = clamp((y + 0.52) / 1.05, 0, 0.999);
+    const tone = level < 0.1 ? 0 : level < 0.22 ? 1 : level < 0.39 ? 2 : level < 0.66 ? 3 : 4;
+    return { p: TERRAIN_POSE([x, y, z]), n: TERRAIN_POSE(n), tone };
+  };
+};
+
+/* ---------------------------------- Hello ---------------------------------- */
+/** A word as thick, rounded letters, made from a one-bit picture. */
+const hello = ({ width, height, bits }: Word): Sampler => {
+  const packed = Uint8Array.from(atob(bits), (c) => c.charCodeAt(0));
+  const inside = (x: number, y: number) =>
+    x >= 0 && y >= 0 && x < width && y < height && ((packed[(y * width + x) >> 3] >> ((y * width + x) & 7)) & 1) === 1;
+
+  // How far each pixel is from the edge of its letter, in two sweeps.
+  const depth = new Float32Array(width * height);
+  const at = (x: number, y: number) => (x < 0 || y < 0 || x >= width || y >= height ? 0 : depth[y * width + x]);
+  const pixels: number[] = [];
+  for (let y = 0; y < height; y++) {
+    for (let x = 0; x < width; x++) {
+      if (!inside(x, y)) continue;
+      pixels.push(y * width + x);
+      depth[y * width + x] = Math.min(at(x - 1, y) + 1, at(x, y - 1) + 1, at(x - 1, y - 1) + 1.41, at(x + 1, y - 1) + 1.41);
+    }
+  }
+  for (let i = pixels.length - 1; i >= 0; i--) {
+    const [x, y] = [pixels[i] % width, Math.floor(pixels[i] / width)];
+    depth[pixels[i]] = Math.min(
+      depth[pixels[i]],
+      at(x + 1, y) + 1,
+      at(x, y + 1) + 1,
+      at(x + 1, y + 1) + 1.41,
+      at(x - 1, y + 1) + 1.41,
+    );
+  }
+
+  const scale = Math.min(2.7 / width, 1.35 / height);
+  const bevel = 9;
+  const thick = 0.17;
+  const bulge = (x: number, y: number) => {
+    const t = clamp(at(x, y) / bevel, 0, 1);
+    return thick * Math.sqrt(1 - (1 - t) * (1 - t));
+  };
+  const pose = createPose(-0.3, 0.12);
+  return (rnd) => {
+    const pixel = pixels[Math.floor(rnd() * pixels.length)];
+    const [x, y] = [pixel % width, Math.floor(pixel / width)];
+    const side = rnd() < 0.74 ? 1 : -1;
+    const nx = -(bulge(x + 1, y) - bulge(x - 1, y)) / (2 * scale);
+    const ny = (bulge(x, y + 1) - bulge(x, y - 1)) / (2 * scale);
     const n = normalize([nx, ny, 1]);
-    const side = front ? 1 : -1;
-    return { p: pose([x, y, z * side]), n: pose([n[0], n[1], n[2] * side]), tone: 0 };
+    return {
+      p: pose([(x + rnd() - width / 2) * scale, (height / 2 - y - rnd()) * scale, bulge(x, y) * side]),
+      n: pose([n[0], n[1], n[2] * side]),
+      tone: 0,
+    };
   };
 };
 
@@ -233,7 +376,7 @@ const face = (): Sampler => {
     ];
   };
 
-  const pose = createPose(0.62, 0.06);
+  const pose = createPose(-0.62, 0.06);
   return (rnd) => {
     // Spend more grains on the front, where the detail is.
     let theta = rnd() * TAU;
@@ -266,85 +409,10 @@ const face = (): Sampler => {
   };
 };
 
-/* ----------------------------------- Leaf ---------------------------------- */
-/** A leaf with raised veins and a few diseased patches. */
-const leaf = (): Sampler => {
-  const tilt = createPose(0.5, -0.5, -0.62);
-  const pose = (v: Vec3, scale = 1): Vec3 => {
-    const [x, y, z] = tilt(v);
-    return [x * scale, y * scale, z * scale];
-  };
-  // Larger than the raw outline, and shifted so the leaf turns around its middle.
-  const centred = ([x, y, z]: Vec3): Vec3 => pose([x, y + 0.1, z + 0.04], 1.2);
-  const spots: [number, number, number][] = [
-    [0.42, 0.3, 0.15],
-    [0.6, -0.36, 0.12],
-    [0.28, -0.2, 0.09],
-    [0.74, 0.16, 0.08],
-    [0.5, -0.06, 0.06],
-  ];
-  const halfWidth = (u: number) => 0.66 * Math.pow(Math.sin(Math.PI * Math.pow(u, 0.72)), 0.85) * (1 - 0.18 * u);
-  const surface = (u: number, v: number): Vec3 => {
-    const w = halfWidth(u);
-    const serration = 1 + 0.035 * Math.sin(u * 62) * Math.abs(v);
-    const x = v * w * serration;
-    const y = -0.98 + u * 1.98;
-    const fold = 0.26 * Math.abs(x);
-    const bend = -0.34 * Math.pow(u - 0.35, 2) * 1.6;
-    const wave = 0.035 * Math.sin(u * 13 + Math.sign(v)) * v * v;
-    return [x, y, fold + bend + wave];
-  };
-  const vein = (u: number, v: number) => {
-    // Side veins leave the midrib and curve towards the tip.
-    const t = (u - Math.abs(v) * 0.15) * 10;
-    const side = Math.abs(t - Math.round(t)) / 10;
-    return Math.min(Math.abs(v) * halfWidth(u) * 1.2, side * 1.5 + (1 - Math.abs(v)) * 0.002);
-  };
-  return (rnd) => {
-    if (rnd() < 0.022) {
-      const t = rnd();
-      const n = onSphere(rnd);
-      const r = 0.024;
-      return {
-        p: centred([n[0] * r + 0.06 * t * t, -0.94 - t * 0.38 + n[1] * r, -0.066 - 0.1 * t + n[2] * r]),
-        n: pose(n),
-        tone: 1,
-      };
-    }
-    let u = 0;
-    for (let i = 0; i < 20; i++) {
-      u = rnd();
-      if (rnd() * 0.68 < halfWidth(u)) break;
-    }
-    const v = (rnd() * 2 - 1) * 0.999;
-    const p = surface(u, v);
-    const e = 0.01;
-    const a = surface(Math.min(1, u + e), v);
-    const b = surface(u, Math.min(1, v + e));
-    const du: Vec3 = [a[0] - p[0], a[1] - p[1], a[2] - p[2]];
-    const dv: Vec3 = [b[0] - p[0], b[1] - p[1], b[2] - p[2]];
-    let n = normalize([dv[1] * du[2] - dv[2] * du[1], dv[2] * du[0] - dv[0] * du[2], dv[0] * du[1] - dv[1] * du[0]]);
-    if (!Number.isFinite(n[0])) n = [0, 0, 1];
-
-    let tone = 0;
-    const d = vein(u, v);
-    if (d < 0.0135) {
-      tone = 1;
-      p[2] += 0.016;
-    }
-    for (const [su, sv, r] of spots) {
-      const dist = Math.hypot((u - su) * 1.98, (v - sv) * halfWidth(u));
-      const angle = Math.atan2((v - sv) * halfWidth(u), (u - su) * 1.98);
-      const edge = r * (0.9 + 0.1 * Math.sin(angle * 4 + su * 20) + 0.07 * Math.sin(angle * 7));
-      if (dist < edge * 0.5) tone = 3;
-      else if (dist < edge) tone = 2;
-    }
-    return { p: centred(p), n: pose(n), tone };
-  };
-};
-
 /* --------------------------------- Network --------------------------------- */
-/** Accounts and their links. One tight cluster all follows the same centre. */
+/** One agent at the centre of its own cluster, linked to everything around it. */
+const NETWORK_POSE = createPose(-0.2, 0.12);
+const NETWORK_HUB: Vec3 = [0.56, 0.42, 0.42];
 const network = (): Sampler => {
   const rnd0 = createRandom(77);
   type Node = { p: Vec3; r: number; tone: number };
@@ -355,7 +423,7 @@ const network = (): Sampler => {
     const d = onSphere(rnd0);
     const k = 0.5 + 0.56 * Math.cbrt(rnd0());
     const p: Vec3 = [d[0] * k * 1.12, d[1] * k * 0.98, d[2] * k * 0.9];
-    if (p[0] > 0.12 && p[1] > -0.1 && p[2] > -0.1) continue; // room for the bot cluster
+    if (p[0] > 0.12 && p[1] > -0.1 && p[2] > -0.1) continue; // room for the cluster
     if (nodes.every((o) => Math.hypot(o.p[0] - p[0], o.p[1] - p[1], o.p[2] - p[2]) > 0.34)) {
       nodes.push({ p, r: 0.05 + rnd0() * 0.055, tone: 0 });
     }
@@ -370,10 +438,10 @@ const network = (): Sampler => {
     for (const { j } of near) if (!links.some(([a, b]) => (a === j && b === i) || (a === i && b === j))) links.push([i, j, 2]);
   }
   const hub = nodes.length;
-  const centre: Vec3 = [0.56, 0.42, 0.42];
+  const centre = NETWORK_HUB;
   nodes.push({ p: centre, r: 0.12, tone: 1 });
   for (let i = 0; i < 16; i++) {
-    // Evenly spaced around the centre: too regular to be human.
+    // Evenly spaced around the centre.
     const y = 1 - (2 * (i + 0.5)) / 16;
     const a = i * 2.39996;
     const r = Math.sqrt(1 - y * y);
@@ -396,7 +464,7 @@ const network = (): Sampler => {
   let total = 0;
   for (const a of [...areas, ...linkAreas]) cumulative.push((total += a));
 
-  const pose = createPose(-0.2, 0.12);
+  const pose = NETWORK_POSE;
   return (rnd) => {
     const pick = rnd() * total;
     let k = cumulative.findIndex((c) => pick <= c);
@@ -417,43 +485,6 @@ const network = (): Sampler => {
         p[2] + (q[2] - p[2]) * t + n[2] * r,
       ]),
       n: pose(n),
-      tone,
-    };
-  };
-};
-
-/* ----------------------------------- Docs ---------------------------------- */
-/** Three pages of text with the relevant passage lifted out. */
-const docs = (): Sampler => {
-  const [w, h] = [0.6, 0.78];
-  const sheets = [
-    { offset: [-0.46, 0.2, -0.5] as Vec3, passage: -1 },
-    { offset: [0, 0, 0] as Vec3, passage: -1 },
-    { offset: [0.46, -0.2, 0.5] as Vec3, passage: 4 },
-  ];
-  // Line lengths, repeated down the page, like paragraphs.
-  const lengths = [0.55, 1, 0.94, 0.98, 1, 0.9, 0.62, 1, 0.95, 0.99, 0.7];
-  const pose = createPose(0.5, 0.16, -0.05);
-  return (rnd) => {
-    const s = sheets[Math.floor(rnd() * 3)];
-    const x = (rnd() * 2 - 1) * w;
-    const y = (rnd() * 2 - 1) * h;
-    let z = 0.04 * Math.sin((x / w) * 1.6 + 0.6);
-    let tone = 0;
-    const row = ((h * 0.84 - y) / (h * 1.68)) * lengths.length;
-    const line = Math.floor(row);
-    const along = (x + w * 0.78) / (w * 1.56);
-    if (line >= 0 && line < lengths.length && along > 0 && along < lengths[line]) {
-      const inPassage = s.passage >= 0 && line >= s.passage && line < s.passage + 3;
-      const within = Math.abs(row - line - 0.5) < (inPassage ? 0.44 : 0.2);
-      if (within) {
-        tone = inPassage ? 2 : 1;
-        z += inPassage ? 0.12 : 0.012;
-      }
-    }
-    return {
-      p: pose([x + s.offset[0], y + s.offset[1], z + s.offset[2]]),
-      n: pose(normalize([-0.09 * Math.cos((x / w) * 1.6 + 0.6), 0, 1])),
       tone,
     };
   };
@@ -480,6 +511,254 @@ const gold = (): Sampler => {
       p: pose([Math.cos(a) * 0.88 + n[0] * tube, Math.sin(a) * 0.88 + n[1] * tube, n[2] * tube]),
       n: pose(n),
       tone: 0,
+    };
+  };
+};
+
+/* ----------------------------------- Chip ---------------------------------- */
+/** A processor on its board, with copper running out to the edge. */
+const CHIP_POSE = createPose(0.62, 0.72);
+const chip = (): Sampler => {
+  const [board, die, top] = [1.02, 0.4, 0.17];
+  const lanes = 11;
+  // Each lane runs straight, spreads at an angle, then runs straight to its pad.
+  const lane = (k: number, t: number): [number, number] => {
+    const start = (k - (lanes - 1) / 2) * 0.066;
+    const end = (k - (lanes - 1) / 2) * 0.165;
+    const bend = 0.1 + 0.055 * Math.abs(k - (lanes - 1) / 2);
+    const out = t * (board - die - 0.03);
+    const slope = clamp((out - bend * 0.5) / Math.max(0.001, Math.abs(end - start)), 0, 1);
+    return [start + (end - start) * slope, die + out];
+  };
+  const spin = (x: number, z: number, q: number): [number, number] => {
+    let [a, b] = [x, z];
+    for (let i = 0; i < q; i++) [a, b] = [-b, a];
+    return [a, b];
+  };
+  const box = (rnd: Random, half: number, y0: number, y1: number, cx = 0, cz = 0, hz = half): { p: Vec3; n: Vec3 } => {
+    const [ta, sa] = [4 * half * hz, 4 * (half + hz) * (y1 - y0)];
+    if (rnd() * (ta + sa) < ta) {
+      return { p: [cx + (rnd() * 2 - 1) * half, y1, cz + (rnd() * 2 - 1) * hz], n: [0, 1, 0] };
+    }
+    const y = y0 + rnd() * (y1 - y0);
+    const side = rnd() < 0.5 ? -1 : 1;
+    return rnd() * (half + hz) < hz
+      ? { p: [cx + side * half, y, cz + (rnd() * 2 - 1) * hz], n: [side, 0, 0] }
+      : { p: [cx + (rnd() * 2 - 1) * half, y, cz + side * hz], n: [0, 0, side] };
+  };
+  const place = (g: { p: Vec3; n: Vec3 }, tone: number): Grain => ({ p: CHIP_POSE(g.p), n: CHIP_POSE(g.n), tone });
+
+  return (rnd) => {
+    const pick = rnd();
+    const q = Math.floor(rnd() * 4);
+    if (pick < 0.47) return place(box(rnd, board, -0.05, 0.02), 0);
+    if (pick < 0.68) {
+      const [x, z] = lane(Math.floor(rnd() * lanes), rnd());
+      const w = 0.011;
+      const [px, pz] = spin(x + (rnd() * 2 - 1) * w, z, q);
+      return place({ p: [px, 0.034, pz], n: [0, 1, 0] }, 1);
+    }
+    if (pick < 0.75) {
+      // Pads along the edge of the board.
+      const [x, z] = lane(Math.floor(rnd() * lanes), 1);
+      const [px, pz] = spin(x + (rnd() * 2 - 1) * 0.032, z - rnd() * 0.09, q);
+      return place({ p: [px, 0.042, pz], n: [0, 1, 0] }, 1);
+    }
+    if (pick < 0.79) {
+      // Four memory blocks in the corners.
+      const [x, z] = spin(0.66, 0.66, q);
+      return place(box(rnd, 0.13, 0.02, 0.1, x, z), 2);
+    }
+    if (pick < 0.93) return place(box(rnd, die, 0.02, top), 2);
+    // Sixteen cores on top of the die.
+    const core = () => (Math.floor(rnd() * 4) - 1.5) * 0.165 + (rnd() * 2 - 1) * 0.052;
+    return place({ p: [core(), top + 0.014, core()], n: [0, 1, 0] }, 3);
+  };
+};
+
+/* ------------------------------- Fingerprint ------------------------------- */
+/** A whorl, with the two triangular junctions real prints have. */
+const fingerprint = (): Sampler => {
+  const smin = (a: number, b: number, k: number) => {
+    const h = clamp(0.5 + (0.5 * (b - a)) / k, 0, 1);
+    return b * (1 - h) + a * h - k * h * (1 - h);
+  };
+  const ridge = (x: number, y: number) => {
+    const wx = x + 0.035 * Math.sin(y * 4.2 + 0.6) + 0.012 * Math.sin(y * 11);
+    const wy = y - 0.12 + 0.03 * Math.sin(x * 4.8);
+    const whorl = Math.hypot(wx * 1.22, wy * 0.92) + (Math.atan2(wy, wx) / TAU) * 0.0769;
+    const base = (wy + 1.32) * 0.86 + 0.42 * wx * wx;
+    return smin(whorl, base, 0.05) * 13;
+  };
+  const dome = (x: number, y: number) => 0.4 * (1 - Math.pow(x / 0.86, 2) - Math.pow(y / 1.2, 2));
+  const pose = createPose(-0.34, 0.06, -0.12);
+  return (rnd) => {
+    let [x, y, wave] = [0, 0, 0];
+    for (let i = 0; i < 30; i++) {
+      x = (rnd() * 2 - 1) * 0.76;
+      y = (rnd() * 2 - 1) * 1.05;
+      const rim = Math.pow(Math.abs(x) / 0.76, 2.3) + Math.pow(Math.abs(y) / 1.05, 2.3);
+      if (rim > 0.94 + 0.06 * Math.sin(y * 23 + x * 9)) continue;
+      wave = Math.cos(ridge(x, y) * TAU);
+      // Skin is never evenly pressed: some ridges break up.
+      const worn = Math.sin(x * 13 + 2) * Math.sin(y * 9 + x * 5) > 0.82 ? 0.75 : 0.02;
+      if (wave > worn) break;
+    }
+    const e = 0.01;
+    const n = normalize([(dome(x - e, y) - dome(x + e, y)) / (2 * e), (dome(x, y - e) - dome(x, y + e)) / (2 * e), 1]);
+    return { p: pose([x, y, dome(x, y) - 0.2 + Math.max(0, wave) * 0.035]), n: pose(n), tone: 0 };
+  };
+};
+
+/* ------------------------------ Ore and gem -------------------------------- */
+type Plane = { n: Vec3; h: number; tone?: number };
+/** Points on a stone with flat faces, given the plane of every face. */
+const cutStone = (planes: Plane[]) => (rnd: Random) => {
+  let hit: Grain = { p: [0, 0, 0], n: [0, 1, 0], tone: 0 };
+  for (let i = 0; i < 14; i++) {
+    const d = onSphere(rnd);
+    let t = 9;
+    let face = planes[0];
+    for (const plane of planes) {
+      const along = d[0] * plane.n[0] + d[1] * plane.n[1] + d[2] * plane.n[2];
+      if (along > 0.001 && plane.h / along < t) {
+        t = plane.h / along;
+        face = plane;
+      }
+    }
+    hit = { p: [d[0] * t, d[1] * t, d[2] * t], n: [...face.n], tone: face.tone ?? 0 };
+    // Even out the grains: far and slanted faces catch fewer directions.
+    if (rnd() * 1.9 < (t * t * t) / face.h) break;
+  }
+  return hit;
+};
+
+const ore = (): Sampler => {
+  const rnd0 = createRandom(12);
+  const planes = Array.from({ length: 30 }, () => ({ n: onSphere(rnd0), h: 0.74 + rnd0() * 0.24 }));
+  const cut = cutStone(planes);
+  const pose = createPose(0.4, 0.3, 0.2);
+  // Other minerals, trapped in clusters of different sizes.
+  const inclusions = Array.from({ length: 34 }, () => ({
+    p: cut(rnd0).p,
+    r: 0.025 + 0.13 * Math.pow(rnd0(), 3),
+    tone: rnd0() < 0.55 ? 2 : 3,
+  }));
+  return (rnd) => {
+    const { p, n } = cut(rnd);
+    const [x, y, z] = p;
+    const rough = 0.02 * Math.sin(x * 17 + y * 9) * Math.sin(y * 15 - z * 11);
+    const vein = Math.abs(Math.sin(2.1 * x + 1.7 * z + 1.5 * Math.sin(2.3 * y + 0.7) + 0.4));
+    let tone = vein < 0.06 + 0.035 * Math.sin(x * 9 + z * 7) ? 1 : 0;
+    if (tone === 0) {
+      for (const inclusion of inclusions) {
+        const near = Math.hypot(x - inclusion.p[0], y - inclusion.p[1], z - inclusion.p[2]);
+        if (near < inclusion.r * (0.75 + 0.4 * rnd())) tone = inclusion.tone;
+      }
+    }
+    const crumb = rnd() < 0.05 ? Math.pow(rnd(), 2) * 0.5 : 0;
+    const out = 1 + rough + crumb + (tone === 1 ? 0.018 : 0);
+    const bump = onSphere(rnd);
+    return {
+      p: pose([x * out, y * out, z * out]),
+      n: pose(normalize([n[0] + bump[0] * 0.28, n[1] + bump[1] * 0.28, n[2] + bump[2] * 0.28])),
+      tone,
+    };
+  };
+};
+
+/** A brilliant cut, facet by facet. */
+const gem = (): Sampler => {
+  const planes: Plane[] = [{ n: [0, 1, 0], h: 0.337, tone: 1 }];
+  // Neighbouring facets catch different light, which is what makes a stone sparkle.
+  const ring = (count: number, offset: number, tilt: number, h: number, tones: number[]) => {
+    for (let i = 0; i < count; i++) {
+      const a = ((i + offset) / count) * TAU;
+      planes.push({ n: [Math.sin(tilt) * Math.cos(a), Math.cos(tilt), Math.sin(tilt) * Math.sin(a)], h, tone: tones[i % tones.length] });
+    }
+  };
+  ring(8, 0, 0.593, 0.592, [0, 2, 1, 4, 0, 3, 2, 1]); // main crown facets
+  ring(8, 0.5, 0.367, 0.505, [3, 4, 0, 3, 2, 1, 3, 2]); // stars around the table
+  ring(16, 0.5, 0.75, 0.695, [2, 3, 0, 4, 1, 2, 0]); // upper girdle
+  ring(32, 0, Math.PI / 2, 0.985, [3, 1]); // girdle
+  ring(8, 0, Math.PI - 0.716, 0.686, [2, 0, 4, 1, 2, 3, 0, 4]); // main pavilion facets
+  ring(16, 0.5, Math.PI - 0.77, 0.712, [4, 1, 2, 0, 3]); // lower girdle
+  const cut = cutStone(planes);
+  const pose = createPose(0.2, 0.62, -0.2);
+  return (rnd) => {
+    const { p, n, tone } = cut(rnd);
+    return { p: pose([p[0] * 1.06, (p[1] + 0.27) * 1.06, p[2] * 1.06]), n: pose(n), tone };
+  };
+};
+
+/* --------------------------------- Lattice --------------------------------- */
+/** Everything in its place: a perfectly regular grid. */
+const lattice = (): Sampler => {
+  const pose = createPose(0.56, 0.42);
+  const size = 5;
+  return (rnd) => {
+    const [i, j, k] = [Math.floor(rnd() * size), Math.floor(rnd() * size), Math.floor(rnd() * size)];
+    const n = onSphere(rnd);
+    const at = (v: number) => (v - (size - 1) / 2) * 0.37;
+    const r = 0.088;
+    const marked = (i * 7 + j * 3 + k * 5) % 11 === 0;
+    return { p: pose([at(i) + n[0] * r, at(j) + n[1] * r, at(k) + n[2] * r]), n: pose(n), tone: marked ? 1 : 0 };
+  };
+};
+
+/* ---------------------------------- Layers --------------------------------- */
+/** A neural network in depth: many inputs on the left, one answer on the right. */
+const LAYERS_POSE = createPose(-0.5, 0.2);
+const LAYERS_START = -1.2;
+const layers = (): Sampler => {
+  const plan = [
+    { x: LAYERS_START, side: 5, gap: 0.36, r: 0.07 },
+    { x: -0.42, side: 4, gap: 0.38, r: 0.078 },
+    { x: 0.32, side: 3, gap: 0.42, r: 0.088 },
+    { x: 1.06, side: 1, gap: 0, r: 0.21 },
+  ];
+  const nodes = plan.map(({ x, side, gap, r }) =>
+    Array.from({ length: side * side }, (_, i): { p: Vec3; r: number } => ({
+      p: [x, ((i % side) - (side - 1) / 2) * gap, (Math.floor(i / side) - (side - 1) / 2) * gap],
+      r,
+    })),
+  );
+  const links: [Vec3, Vec3][] = [];
+  for (let l = 0; l + 1 < nodes.length; l++) {
+    for (const to of nodes[l + 1]) {
+      [...nodes[l]]
+        .sort((a, b) => Math.hypot(a.p[1] - to.p[1], a.p[2] - to.p[2]) - Math.hypot(b.p[1] - to.p[1], b.p[2] - to.p[2]))
+        .slice(0, l === nodes.length - 2 ? 9 : 5)
+        .forEach((from) => links.push([from.p, to.p]));
+    }
+  }
+  const balls = nodes.flat();
+  const weights = balls.map((b) => b.r * b.r);
+  const sum = weights.reduce((a, b) => a + b, 0);
+  return (rnd) => {
+    const n = onSphere(rnd);
+    if (rnd() < 0.62) {
+      let pick = rnd() * sum;
+      let i = 0;
+      while (i < balls.length - 1 && (pick -= weights[i]) > 0) i++;
+      const { p, r } = balls[i];
+      return {
+        p: LAYERS_POSE([p[0] + n[0] * r, p[1] + n[1] * r, p[2] + n[2] * r]),
+        n: LAYERS_POSE(n),
+        tone: i === balls.length - 1 ? 2 : 0,
+      };
+    }
+    const [a, b] = links[Math.floor(rnd() * links.length)];
+    const t = rnd();
+    const r = 0.007;
+    return {
+      p: LAYERS_POSE([
+        a[0] + (b[0] - a[0]) * t + n[0] * r,
+        a[1] + (b[1] - a[1]) * t + n[1] * r,
+        a[2] + (b[2] - a[2]) * t + n[2] * r,
+      ]),
+      n: LAYERS_POSE(n),
+      tone: 1,
     };
   };
 };
@@ -624,15 +903,32 @@ const charminar = (): Sampler => {
 /* ---------------------------------- Output --------------------------------- */
 
 const samplers: Record<ShapeId, () => Sampler> = {
+  iris,
   swirl,
-  bubble,
-  face,
-  leaf,
-  network,
-  docs,
   gold,
+  terrain,
+  helloTe: () => hello(words.helloTe),
+  helloHi: () => hello(words.helloHi),
+  helloEn: () => hello(words.helloEn),
+  helloAr: () => hello(words.helloAr),
+  face,
+  network,
+  chip,
+  fingerprint,
+  ore,
+  lattice,
+  layers,
+  gem,
   stack,
   charminar,
+};
+
+/** Signals run along the grains of one tone, starting from a point. */
+export const signals: Partial<Record<ShapeId, { from: Vec3; tone: number }>> = {
+  terrain: { from: TERRAIN_POSE([-1.42, terrainHeight(-1.42, -0.62), -0.62]), tone: 5 },
+  network: { from: NETWORK_POSE(NETWORK_HUB), tone: 2 },
+  chip: { from: [0, 0, 0], tone: 1 },
+  layers: { from: LAYERS_POSE([LAYERS_START - 0.4, 0, 0]), tone: 1 },
 };
 
 export const buildShape = (id: ShapeId, count: number): ArrayBuffer => {

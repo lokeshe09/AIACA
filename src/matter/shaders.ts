@@ -25,9 +25,14 @@ uniform vec3 uPaletteA[6];
 uniform vec3 uPaletteB[6];
 uniform vec4 uFxA;
 uniform vec4 uFxB;
-uniform vec2 uStack;     // how much A and B are the service stack
+uniform vec2 uKind;      // special behaviour of A and B: 1 = service stack, 2 = iris
 uniform float uFocus;    // active slab, below zero for none
 uniform vec3 uSlide;     // direction a slab slides in
+uniform mat3 uLook;      // where the iris is looking
+uniform float uPupil;    // how far the pupil has opened
+uniform vec4 uSignalA;   // where signals start (xyz) and the tone they run along (w)
+uniform vec4 uSignalB;
+uniform vec3 uRipple;    // centre of the last press and its age in seconds
 
 out vec3 vColor;
 out float vSoft;
@@ -55,24 +60,50 @@ float slab(float tone) {
   return focused() * (1.0 - smoothstep(0.0, 1.0, abs(tone - uFocus)));
 }
 
-void place(inout vec3 p, inout vec3 n, float tone, vec4 fx, float stacked) {
+const float PUPIL = 0.34;
+
+void place(inout vec3 p, inout vec3 n, float tone, vec4 fx, float kind) {
+  if (kind > 1.5) {
+    // The pupil opens and closes, and the fibres stretch to follow it.
+    float r = length(p.xy);
+    float open = PUPIL + uPupil;
+    float to = r < PUPIL ? r * open / PUPIL : 1.0 - (1.0 - r) * (1.0 - open) / (1.0 - PUPIL);
+    p.xy *= to / max(r, 0.001);
+    if (tone < 4.5) {
+      p = uLook * p;
+      n = uLook * n;
+    }
+  }
   if (fx.y > 0.0) {
     p = spin(p, uSpinAxis, uTime * 0.11);
     n = spin(n, uSpinAxis, uTime * 0.11);
     p += drift(p * 1.5, uTime * 0.5) * 0.05;
   }
-  if (fx.w > 0.0 && tone > 0.5) {
-    p.y += max(0.0, sin(uTime * 3.2 - p.x * 4.2)) * 0.09;
-  }
-  p += uSlide * slab(tone) * stacked;
+  if (kind > 0.5 && kind < 1.5) p += uSlide * slab(tone);
 }
 
-vec3 shade(vec3 base, vec3 n, float thin, float stacked, float tone) {
-  if (thin > 0.5 && n.z < 0.0) n = -n;
+// A pulse that leaves the source and runs outwards, over and over.
+float signal(vec3 p, float tone, vec4 source) {
+  if (abs(tone - source.w) > 0.5) return 0.0;
+  float beat = fract(length(p - source.xyz) * 0.72 - uTime * 0.42);
+  return exp(-pow((beat - 0.5) * 9.0, 2.0));
+}
+
+vec3 shade(vec3 base, vec3 n, vec4 fx, float kind, float tone) {
+  if (fx.x > 0.5 && n.z < 0.0) n = -n;
   float lit = 0.5 + 0.5 * dot(n, LIGHT);
   vec3 c = mix(base * vec3(0.36, 0.4, 0.54), base, smoothstep(0.1, 0.7, lit));
   c += (1.0 - c) * 0.32 * pow(lit, 7.0);
-  float rest = stacked * focused() * (1.0 - slab(tone));
+  if (fx.w > 0.0) {
+    // Polished metal: a bright sky, a dark horizon and one sharp highlight.
+    vec3 m = base * mix(0.42, 1.18, smoothstep(-0.25, 0.8, n.y));
+    m = mix(m, base * vec3(0.42, 0.3, 0.2), exp(-pow((n.y + 0.12) * 4.2, 2.0)) * 0.72);
+    m += vec3(1.0, 0.86, 0.55) * 0.3 * smoothstep(-0.35, -0.95, n.y);
+    m += vec3(1.0, 0.95, 0.82) * pow(max(dot(n, normalize(LIGHT + vec3(0.0, 0.0, 1.0))), 0.0), 26.0) * 0.85;
+    c = mix(c, m, fx.w);
+  }
+  if (kind > 1.5 && tone > 4.5) return vec3(1.0);
+  float rest = (kind > 0.5 && kind < 1.5 ? 1.0 : 0.0) * focused() * (1.0 - slab(tone));
   return mix(c, vec3(0.93, 0.95, 0.96), rest * 0.62);
 }
 
@@ -81,8 +112,9 @@ void main() {
   vec3 pb = aPosB;
   vec3 na = aNormalA;
   vec3 nb = aNormalB;
-  place(pa, na, aToneA, uFxA, uStack.x);
-  place(pb, nb, aToneB, uFxB, uStack.y);
+  float beat = mix(signal(pa, aToneA, uSignalA), signal(pb, aToneB, uSignalB), step(0.5, uMix));
+  place(pa, na, aToneA, uFxA, uKind.x);
+  place(pb, nb, aToneB, uFxB, uKind.y);
 
   // Each grain leaves at its own moment, so shapes pour into each other.
   float delay = aRandom.x * 0.42;
@@ -104,14 +136,15 @@ void main() {
   float scanY = 1.25 - 2.5 * fract(uTime * 0.14);
   float scan = mix(uFxA.z, uFxB.z, e) * exp(-abs(p.y - scanY) * 26.0) * (1.0 - flight);
   p += n * scan * 0.035;
+  beat *= 1.0 - flight;
 
   p = uTurn * p;
   n = uTurn * n;
 
-  vec3 ca = shade(uPaletteA[int(aToneA + 0.5)], n, uFxA.x, uStack.x, aToneA);
-  vec3 cb = shade(uPaletteB[int(aToneB + 0.5)], n, uFxB.x, uStack.y, aToneB);
+  vec3 ca = shade(uPaletteA[int(aToneA + 0.5)], n, uFxA, uKind.x, aToneA);
+  vec3 cb = shade(uPaletteB[int(aToneB + 0.5)], n, uFxB, uKind.y, aToneB);
   vColor = mix(ca, cb, smoothstep(0.25, 0.75, e));
-  vColor = mix(vColor, vec3(1.0), scan * 0.8);
+  vColor = mix(vColor, vec3(1.0), max(scan * 0.8, beat * 0.9));
 
   float persp = 5.0 / max(5.0 - p.z, 1.0);
   vec2 s = uCentre + p.xy * uRadius * persp;
@@ -122,7 +155,13 @@ void main() {
   float push = exp(-(d * d) / (reach * reach)) * uPush;
   s += away / max(d, 1.0) * push * uRadius * 0.2;
 
-  float size = uGrain * uRadius * persp * (0.72 + 0.56 * aRandom.z) * (1.0 + scan * 0.5) * uPresence;
+  // A press sends one ring through the grains.
+  vec2 out2 = s - uRipple.xy;
+  float d2 = length(out2);
+  float ring = (d2 / uRadius - uRipple.z * 2.1) * 4.5;
+  s += out2 / max(d2, 1.0) * exp(-ring * ring) * exp(-uRipple.z * 2.4) * uRadius * 0.22;
+
+  float size = uGrain * uRadius * persp * (0.72 + 0.56 * aRandom.z) * (1.0 + scan * 0.5 + beat * 0.7) * uPresence;
   gl_PointSize = clamp(size, 1.0, 64.0);
   vSoft = clamp(2.2 / max(size, 1.0), 0.06, 0.9);
   gl_Position = vec4(s / (uView * 0.5), clamp(-p.z * 0.2, -0.99, 0.99), 1.0);

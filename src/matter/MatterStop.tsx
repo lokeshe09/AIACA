@@ -3,6 +3,8 @@ import type { ShapeId } from './shapes';
 import { stage, type Place, type StopConfig } from './stage';
 import { palettes } from './palettes';
 
+export type Tone = 'light' | 'dark' | 'black' | 'gold' | 'red';
+
 type Props = {
   shape: ShapeId;
   group: string;
@@ -10,6 +12,9 @@ type Props = {
   wide?: Place;
   narrow?: Place;
   focus?: number;
+  also?: ShapeId[];
+  /** Background of the section; the menu bar takes the same colours. */
+  tone?: Tone;
   as?: 'section' | 'article' | 'div';
   id?: string;
   className?: string;
@@ -27,6 +32,8 @@ const MatterStop = ({
   wide = FILL,
   narrow = wide,
   focus = -1,
+  also,
+  tone,
   as: Tag = 'section',
   id,
   className,
@@ -34,7 +41,7 @@ const MatterStop = ({
   children,
 }: Props) => {
   const ref = useRef<HTMLElement | null>(null);
-  const config: StopConfig = { shape, group, fit, wide, narrow, focus };
+  const config: StopConfig = { shape, group, fit, wide, narrow, focus, also };
   const latest = useRef(config);
   latest.current = config;
 
@@ -55,7 +62,9 @@ const MatterStop = ({
       id={id}
       aria-label={label}
       data-matter={fit}
-      className={className}
+      data-tone={tone}
+      data-clear={tone && ''}
+      className={`${tone ? 'tone' : ''} ${className ?? ''}`}
       style={{ '--pigment': palettes[shape][0] } as CSSProperties}
     >
       {children}

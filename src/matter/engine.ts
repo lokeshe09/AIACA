@@ -1,6 +1,6 @@
-import { effects, grains, palettes } from './palettes';
+import { effects, grains, kinds, palettes } from './palettes';
 import { fragmentShader, vertexShader } from './shaders';
-import { STACK_PITCH, STACK_YAW, STRIDE, buildRandom, buildShape, type ShapeId } from './shapes';
+import { STACK_PITCH, STACK_YAW, STRIDE, buildRandom, buildShape, signals, type ShapeId } from './shapes';
 import { stage, type Stop } from './stage';
 
 /**
@@ -11,7 +11,8 @@ import { stage, type Stop } from './stage';
  */
 
 const EPSILON = 0.0015;
-const NARROW = 900;
+/** Room for text beside the shape. The same condition is used in index.css. */
+const SIDE_BY_SIDE = '(min-width: 900px), (min-width: 560px) and (max-height: 540px)';
 
 type Measured = { stop: Stop; centre: number; middle: number; width: number; height: number; hold: number };
 type Target = {
@@ -52,7 +53,8 @@ const paletteData = (id: ShapeId) => {
 
 const UNIFORMS = [
   'uView', 'uCentre', 'uRadius', 'uGrain', 'uMix', 'uIntro', 'uPresence', 'uTime', 'uTurn', 'uSpinAxis',
-  'uPointer', 'uPush', 'uPaletteA', 'uPaletteB', 'uFxA', 'uFxB', 'uStack', 'uFocus', 'uSlide',
+  'uPointer', 'uPush', 'uPaletteA', 'uPaletteB', 'uFxA', 'uFxB', 'uKind', 'uFocus', 'uSlide', 'uLook', 'uPupil',
+  'uSignalA', 'uSignalB', 'uRipple',
 ] as const;
 type UniformName = (typeof UNIFORMS)[number];
 
@@ -77,8 +79,8 @@ export const startEngine = (canvas: HTMLCanvasElement): (() => void) | null => {
   const gl = context;
 
   const phone = Math.min(window.screen.width, window.screen.height) < 700;
-  const count = phone ? 36000 : 92000;
-  const baseGrain = phone ? 0.0305 : 0.0195;
+  const count = phone ? 46000 : 150000;
+  const baseGrain = phone ? 0.0305 : 0.0176;
 
   /* ------------------------------- GPU setup ------------------------------ */
 
@@ -192,12 +194,19 @@ export const startEngine = (canvas: HTMLCanvasElement): (() => void) | null => {
   let dirty = true;
   let viewWidth = window.innerWidth;
   let viewHeight = window.innerHeight;
+  let canvasWidth = canvas.clientWidth;
+  let canvasHeight = canvas.clientHeight;
+  const sideBySide = window.matchMedia(SIDE_BY_SIDE);
+  let narrow = !sideBySide.matches;
 
   // Layout is read here only, never while scrolling.
   const measure = () => {
     dirty = false;
     viewWidth = document.documentElement.clientWidth;
     viewHeight = window.innerHeight;
+    canvasWidth = canvas.clientWidth;
+    canvasHeight = canvas.clientHeight;
+    narrow = !sideBySide.matches;
     const scroll = window.scrollY;
     measured = [...stage.stops.values()]
       .map((stop) => {
@@ -212,12 +221,15 @@ export const startEngine = (canvas: HTMLCanvasElement): (() => void) | null => {
         };
       })
       .sort((a, b) => a.centre - b.centre);
-    measured.forEach((m) => request(m.stop.config.shape));
+    // Shapes nearest to the visitor are built first.
+    const eye = scroll + viewHeight / 2;
+    [...measured]
+      .sort((a, b) => Math.abs(a.centre - eye) - Math.abs(b.centre - eye))
+      .forEach((m) => [m.stop.config.shape, ...(m.stop.config.also ?? [])].forEach(request));
   };
 
   const place = (m: Measured) => {
     const { config } = m.stop;
-    const narrow = viewWidth < NARROW;
     const spot = narrow ? config.narrow : config.wide;
     if (config.fit === 'box') {
       return { x: m.middle - viewWidth / 2, y: 0, radius: spot.size * Math.min(m.width, m.height) };
@@ -277,12 +289,19 @@ export const startEngine = (canvas: HTMLCanvasElement): (() => void) | null => {
   const turnX: Spring = { value: 0, velocity: 0 };
   const turnY: Spring = { value: 0, velocity: 0 };
   const push: Spring = { value: 0, velocity: 0 };
+  const lean: Spring = { value: 0, velocity: 0 }; // tips with the speed of scrolling
+  const lookX: Spring = { value: 0, velocity: 0 };
+  const lookY: Spring = { value: 0, velocity: 0 };
+  const pupil: Spring = { value: 0.14, velocity: 0 };
+  const glance = { x: 0, y: 0, until: 0 };
+  const ripple = { x: 0, y: 0, at: -9 };
+  let lastScroll = window.scrollY;
   let intro = 0;
   let lastY = 0;
   let version = stage.getVersion();
   let settleUntil = 0;
 
-  const pointer = { x: 0, y: 0, active: false };
+  const pointer = { x: 0, y: 0, active: false, movedAt: 0 };
 
   const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
   let still = motion.matches;
@@ -299,6 +318,8 @@ export const startEngine = (canvas: HTMLCanvasElement): (() => void) | null => {
   const advanceMorph = (target: Target, dt: number) => {
     let { a, b, mix } = target;
     if (!ready(a) && !ready(b)) return;
+    // Better to hold the current shape for a moment than to show the wrong one.
+    if (shown && shapeA !== null && !ready(mix < 0.5 ? a : b)) return;
     if (!ready(a)) [a, mix] = [b, 0];
     if (!ready(b)) [b, mix] = [a, 0];
     if (a === b) mix = 0;
@@ -394,8 +415,10 @@ export const startEngine = (canvas: HTMLCanvasElement): (() => void) | null => {
   const resize = () => {
     const cap = phone ? 2 : 1.5;
     ratio = Math.min(window.devicePixelRatio || 1, cap) * levels[level].scale;
-    const width = Math.max(1, Math.round(canvas.clientWidth * ratio));
-    const height = Math.max(1, Math.round(canvas.clientHeight * ratio));
+    canvasWidth = canvas.clientWidth;
+    canvasHeight = canvas.clientHeight;
+    const width = Math.max(1, Math.round(canvasWidth * ratio));
+    const height = Math.max(1, Math.round(canvasHeight * ratio));
     if (canvas.width !== width || canvas.height !== height) {
       canvas.width = width;
       canvas.height = height;
@@ -414,7 +437,20 @@ export const startEngine = (canvas: HTMLCanvasElement): (() => void) | null => {
     gl.vertexAttribPointer(first + 2, 1, gl.UNSIGNED_BYTE, false, STRIDE, 15);
   };
 
+  /** Yaw first, then pitch, written column by column. */
+  const rotate = (out: Float32Array, yaw: number, pitch: number) => {
+    const [cy, sy, cp, sp] = [Math.cos(yaw), Math.sin(yaw), Math.cos(pitch), Math.sin(pitch)];
+    out.set([cy, sp * sy, -cp * sy, 0, cp, sp, sy, -sp * cy, cp * cy]);
+    return out;
+  };
+  const setSignal = (location: WebGLUniformLocation | null, id: ShapeId) => {
+    const source = signals[id];
+    if (source) gl.uniform4f(location, ...source.from, source.tone);
+    else gl.uniform4f(location, 0, 0, 0, -9);
+  };
+
   const turn = new Float32Array(9);
+  const look = new Float32Array(9);
   const draw = (time: number, centreY: number) => {
     if (!gpu || !shapeA || !shapeB) return;
     const u = gpu.uniforms;
@@ -422,20 +458,19 @@ export const startEngine = (canvas: HTMLCanvasElement): (() => void) | null => {
       bindShape(shapeA, 0);
       gl.uniform3fv(u.uPaletteA, paletteData(shapeA));
       gl.uniform4fv(u.uFxA, effects[shapeA]);
+      setSignal(u.uSignalA, shapeA);
       boundA = shapeA;
     }
     if (boundB !== shapeB) {
       bindShape(shapeB, 3);
       gl.uniform3fv(u.uPaletteB, paletteData(shapeB));
       gl.uniform4fv(u.uFxB, effects[shapeB]);
+      setSignal(u.uSignalB, shapeB);
       boundB = shapeB;
     }
 
     const yaw = (still ? 0 : Math.sin(time * 0.36) * 0.2) + turnX.value * 0.32;
-    const pitch = (still ? 0 : Math.sin(time * 0.27) * 0.05) + turnY.value * 0.18;
-    const [cy, sy, cp, sp] = [Math.cos(yaw), Math.sin(yaw), Math.cos(pitch), Math.sin(pitch)];
-    // Column by column: yaw first, then pitch.
-    turn.set([cy, sp * sy, -cp * sy, 0, cp, sp, sy, -sp * cy, cp * cy]);
+    const pitch = (still ? 0 : Math.sin(time * 0.27) * 0.05) + turnY.value * 0.18 + lean.value;
 
     const share = levels[level].share;
     gl.uniform2f(u.uView, canvas.width, canvas.height);
@@ -447,14 +482,22 @@ export const startEngine = (canvas: HTMLCanvasElement): (() => void) | null => {
     gl.uniform1f(u.uIntro, intro);
     gl.uniform1f(u.uPresence, presence.value);
     gl.uniform1f(u.uTime, still ? 4 : time);
-    gl.uniformMatrix3fv(u.uTurn, false, turn);
+    gl.uniformMatrix3fv(u.uTurn, false, rotate(turn, yaw, pitch));
+    gl.uniformMatrix3fv(u.uLook, false, rotate(look, lookX.value, lookY.value));
+    gl.uniform1f(u.uPupil, pupil.value);
     gl.uniform2f(
       u.uPointer,
-      (pointer.x - canvas.clientWidth / 2) * ratio,
-      (canvas.clientHeight / 2 - pointer.y) * ratio,
+      (pointer.x - canvasWidth / 2) * ratio,
+      (canvasHeight / 2 - pointer.y) * ratio,
+    );
+    gl.uniform3f(
+      u.uRipple,
+      (ripple.x - canvasWidth / 2) * ratio,
+      (canvasHeight / 2 - ripple.y) * ratio,
+      still ? 9 : Math.min(9, time - ripple.at),
     );
     gl.uniform1f(u.uPush, push.value);
-    gl.uniform2f(u.uStack, shapeA === 'stack' ? 1 : 0, shapeB === 'stack' ? 1 : 0);
+    gl.uniform2f(u.uKind, kinds[shapeA] ?? 0, kinds[shapeB] ?? 0);
     gl.uniform1f(u.uFocus, focus.value);
 
     gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
@@ -472,6 +515,31 @@ export const startEngine = (canvas: HTMLCanvasElement): (() => void) | null => {
     canvas.style.visibility = value ? 'visible' : 'hidden';
   };
 
+  /** The eye follows the pointer. Left alone, it glances around by itself. */
+  const lookAround = (now: number, dt: number) => {
+    const watching = pointer.active && now - pointer.movedAt < 2600;
+    if (watching) {
+      const dx = (pointer.x - viewWidth / 2 - x.value) / (viewWidth * 0.5);
+      const dy = (pointer.y - viewHeight / 2 + lastY) / (viewHeight * 0.5);
+      glance.x = Math.max(-1, Math.min(1, dx)) * 0.52;
+      glance.y = Math.max(-1, Math.min(1, dy)) * 0.4;
+      glance.until = now + 700;
+    } else if (now > glance.until) {
+      const atVisitor = Math.random() < 0.4;
+      glance.x = atVisitor ? 0 : (Math.random() * 2 - 1) * 0.42;
+      glance.y = atVisitor ? 0 : (Math.random() * 2 - 1) * 0.28;
+      glance.until = now + 700 + Math.random() * 1900;
+    }
+    const speed = watching ? 0.13 : 0.075;
+    follow(lookX, glance.x, speed, dt);
+    follow(lookY, glance.y, speed, dt);
+    const near = pointer.active
+      ? Math.max(0, 1 - Math.hypot(pointer.x - viewWidth / 2 - x.value, pointer.y - viewHeight / 2 + lastY) / (radius.value * 1.4 + 1))
+      : 0;
+    const startled = Math.exp(-(clock - ripple.at) * 1.6);
+    follow(pupil, 0.018 * Math.sin(clock * 0.9) + near * 0.08 - startled * 0.15, 0.16, dt);
+  };
+
   const tick = (now: number) => {
     frame = 0;
     if (!gpu) return;
@@ -482,6 +550,10 @@ export const startEngine = (canvas: HTMLCanvasElement): (() => void) | null => {
 
     const pageChanged = version !== stage.getVersion();
     if (dirty || pageChanged) measure();
+    const scroll = window.scrollY;
+    const speed = pageChanged ? 0 : (scroll - lastScroll) / Math.max(dt, 0.008);
+    lastScroll = scroll;
+    follow(lean, Math.max(-1, Math.min(1, speed / 4500)) * 0.24, 0.16, dt);
     const target = resolve();
 
     if (target) {
@@ -514,7 +586,7 @@ export const startEngine = (canvas: HTMLCanvasElement): (() => void) | null => {
     }
 
     // Canvas and window heights differ while a phone's address bar is showing.
-    const centreY = lastY + (canvas.clientHeight - viewHeight) / 2;
+    const centreY = lastY + (canvasHeight - viewHeight) / 2;
     const reach = radius.value * 1.6;
     const inView = target !== null && shapeA !== null && Math.abs(lastY) - reach < viewHeight / 2;
 
@@ -532,6 +604,8 @@ export const startEngine = (canvas: HTMLCanvasElement): (() => void) | null => {
     follow(turnX, pointer.active ? (pointer.x / viewWidth) * 2 - 1 : 0, 0.35, dt);
     follow(turnY, pointer.active ? (pointer.y / viewHeight) * 2 - 1 : 0, 0.35, dt);
     follow(push, pointer.active && !still ? 1 : 0, 0.25, dt);
+    if (still) lookX.value = lookY.value = pupil.value = lean.value = 0;
+    else lookAround(now, dt);
 
     draw(clock, centreY);
     if (still) {
@@ -558,6 +632,12 @@ export const startEngine = (canvas: HTMLCanvasElement): (() => void) | null => {
     pointer.x = event.clientX;
     pointer.y = event.clientY;
     pointer.active = true;
+    pointer.movedAt = performance.now();
+  };
+  const onPointerDown = (event: PointerEvent) => {
+    ripple.x = event.clientX;
+    ripple.y = event.clientY;
+    ripple.at = clock;
   };
   const onPointerLeave = () => {
     pointer.active = false;
@@ -595,6 +675,7 @@ export const startEngine = (canvas: HTMLCanvasElement): (() => void) | null => {
   window.addEventListener('scroll', wake, { passive: true });
   window.addEventListener('resize', onResize);
   window.addEventListener('pointermove', onPointerMove, { passive: true });
+  window.addEventListener('pointerdown', onPointerDown, { passive: true });
   document.documentElement.addEventListener('pointerleave', onPointerLeave);
   motion.addEventListener('change', onMotionChange);
   canvas.addEventListener('webglcontextlost', onLost);
@@ -611,6 +692,7 @@ export const startEngine = (canvas: HTMLCanvasElement): (() => void) | null => {
     window.removeEventListener('scroll', wake);
     window.removeEventListener('resize', onResize);
     window.removeEventListener('pointermove', onPointerMove);
+    window.removeEventListener('pointerdown', onPointerDown);
     document.documentElement.removeEventListener('pointerleave', onPointerLeave);
     motion.removeEventListener('change', onMotionChange);
     canvas.removeEventListener('webglcontextlost', onLost);

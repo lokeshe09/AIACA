@@ -1,28 +1,65 @@
 import { useEffect, useState } from 'react';
 import { Link, NavLink, useLocation } from 'react-router-dom';
 import { Menu, X } from 'lucide-react';
-import Logo from './Logo';
+import { company } from '../data/content';
 
 const links = [
-  { label: 'Projects', to: '/projects' },
   { label: 'Services', to: '/services' },
-  { label: 'Skills', to: '/skills' },
+  { label: 'Technology', to: '/technology' },
   { label: 'About', to: '/about' },
 ];
 
-const Navbar = () => {
-  const [open, setOpen] = useState(false);
-  const [scrolled, setScrolled] = useState(false);
-  const { key } = useLocation();
+/**
+ * Finds the section under the menu bar, so the bar can take on its colours.
+ * Sections announce themselves with a data-tone attribute.
+ */
+const useToneBelow = (page: string) => {
+  const [below, setBelow] = useState({ tone: 'light', clear: true });
 
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 12);
-    onScroll();
-    window.addEventListener('scroll', onScroll, { passive: true });
-    return () => window.removeEventListener('scroll', onScroll);
-  }, []);
+    const under = new Set<Element>();
+    const read = () => {
+      const top = [...under].pop();
+      if (!(top instanceof HTMLElement)) return;
+      const next = { tone: top.dataset.tone ?? 'light', clear: top.dataset.clear !== undefined };
+      setBelow((now) => (now.tone === next.tone && now.clear === next.clear ? now : next));
+    };
+    const crossing = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          under.delete(entry.target);
+          if (entry.isIntersecting) under.add(entry.target);
+        });
+        read();
+      },
+      { rootMargin: '-4% 0px -95.5% 0px' },
+    );
+    const changing = new MutationObserver(read);
+    document.querySelectorAll('[data-tone]:not(header)').forEach((el) => {
+      crossing.observe(el);
+      changing.observe(el, { attributes: true, attributeFilter: ['data-tone'] });
+    });
+    return () => {
+      crossing.disconnect();
+      changing.disconnect();
+    };
+  }, [page]);
+
+  return below;
+};
+
+const Navbar = () => {
+  const [open, setOpen] = useState(false);
+  const { key, pathname } = useLocation();
+  const { tone, clear } = useToneBelow(pathname);
 
   useEffect(() => setOpen(false), [key]);
+
+  // Phone browsers tint their own bars with this colour.
+  useEffect(() => {
+    const color = { dark: '#002F4B', black: '#14110F', gold: '#F6B01E', red: '#D93A26' }[tone] ?? '#ffffff';
+    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', open ? '#ffffff' : color);
+  }, [tone, open]);
 
   useEffect(() => {
     if (!open) return;
@@ -42,29 +79,20 @@ const Navbar = () => {
   }, [open]);
 
   return (
-    <header
-      className={`fixed inset-x-0 top-0 z-50 transition-[background-color,box-shadow] duration-200 ${
-        open ? 'bg-white' : scrolled ? 'bg-white shadow-[0_1px_0_#D5DEE3]' : 'bg-white/0'
-      }`}
-    >
+    <header data-tone={open ? 'light' : tone} className={`menu-bar ${clear && !open ? 'is-clear' : ''}`}>
       <div className="wrap flex h-[4.5rem] items-center justify-between">
-        <Link to="/" aria-label="AICRAFTALCHEMY, home">
-          <Logo />
+        <Link to="/" className="text-[1.05rem] font-bold tracking-[-0.01em] [font-stretch:118%]">
+          {company.name}
+          <span className="sr-only">, home</span>
         </Link>
 
-        <nav aria-label="Main" className="hidden items-center gap-8 wide:flex">
+        <nav aria-label="Main" className="hidden items-center gap-9 wide:flex">
           {links.map((link) => (
-            <NavLink
-              key={link.to}
-              to={link.to}
-              className={({ isActive }) =>
-                `py-2 font-medium transition-colors hover:text-ultramarine ${isActive ? 'text-ultramarine' : 'text-ink'}`
-              }
-            >
+            <NavLink key={link.to} to={link.to} className="menu-link">
               {link.label}
             </NavLink>
           ))}
-          <Link to="/contact" className="btn btn-ink ml-2 !min-h-[2.65rem] !px-4">
+          <Link to="/contact" className="btn btn-solid !min-h-[2.65rem] !px-4">
             Start a project
           </Link>
         </nav>
@@ -85,21 +113,18 @@ const Navbar = () => {
         <nav
           id="menu"
           aria-label="Main"
-          className="menu-in flex h-[calc(100dvh-4.5rem)] flex-col justify-between overflow-y-auto bg-white px-5 pb-8 pt-6 wide:hidden"
+          className="menu-in flex h-[calc(100dvh-4.5rem)] flex-col justify-between overflow-y-auto bg-white px-5 pb-8 pt-4 text-ink wide:hidden"
         >
-          <ul className="space-y-1">
+          <ul>
             {links.map((link) => (
               <li key={link.to}>
-                <NavLink
-                  to={link.to}
-                  className={({ isActive }) => `display-l block py-2 ${isActive ? 'text-ultramarine' : 'text-ink'}`}
-                >
+                <NavLink to={link.to} className={({ isActive }) => `display-l block py-2 ${isActive ? 'text-ultramarine' : ''}`}>
                   {link.label}
                 </NavLink>
               </li>
             ))}
           </ul>
-          <Link to="/contact" className="btn btn-ink mt-10 w-full">
+          <Link to="/contact" className="btn btn-solid mt-8 w-full">
             Start a project
           </Link>
         </nav>
