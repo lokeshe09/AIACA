@@ -24,8 +24,10 @@ const useToneBelow = (page: string) => {
 
   useEffect(() => {
     const under = new Set<Element>();
+    const sections = [...document.querySelectorAll('[data-tone]:not(header)')];
     const read = () => {
-      const top = [...under].pop();
+      // Pages slide over one another, so the last one in the document is on top.
+      const top = sections.filter((el) => under.has(el)).pop();
       if (top) setTone(top.getAttribute('data-tone') ?? 'light');
     };
     const crossing = new IntersectionObserver(
@@ -39,7 +41,7 @@ const useToneBelow = (page: string) => {
       { rootMargin: '-4% 0px -95.5% 0px' },
     );
     const changing = new MutationObserver(read);
-    document.querySelectorAll('[data-tone]:not(header)').forEach((el) => {
+    sections.forEach((el) => {
       crossing.observe(el);
       changing.observe(el, { attributes: true, attributeFilter: ['data-tone'] });
     });

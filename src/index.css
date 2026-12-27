@@ -190,11 +190,12 @@
     padding-block: 6rem 4.5rem;
     view-timeline-name: --scene;
   }
-  /* The opening stays where it is while the page slides over it. */
-  .scene-first {
-    position: sticky;
-    top: 0;
-    z-index: 0;
+  /* On screens with room, each photograph waits while the next page slides over it. */
+  @media (min-height: 600px) {
+    .scene {
+      position: sticky;
+      top: 0;
+    }
   }
   .scene-photo {
     position: absolute;
@@ -234,6 +235,73 @@
     font-size: 0.8rem;
     color: rgb(255 255 255 / 0.72);
     text-shadow: 0 0 6px #000000;
+  }
+
+  /* The opening */
+  .orbit-stage {
+    position: relative;
+    min-height: 100svh;
+    overflow: clip;
+  }
+  .orbit-dive {
+    position: absolute;
+    inset: 0;
+    transform-origin: 56% 72%;
+  }
+  .orbit-earth {
+    --w: max(110vw, 150svh);
+    position: absolute;
+    left: calc(50% - var(--w) / 2);
+    top: calc(59svh - var(--w) * 0.162);
+    width: var(--w);
+    aspect-ratio: 3 / 2;
+    transform-origin: 50% 190%;
+  }
+  .orbit-earth img {
+    width: 100%;
+    height: 100%;
+  }
+  .orbit-title {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: clamp(5.75rem, 15svh, 9.5rem) 1.25rem 0;
+    text-align: center;
+  }
+  .orbit-tagline {
+    font-size: clamp(2.5rem, 11.4vw, 5rem);
+    line-height: 1;
+    font-stretch: 108%;
+    font-weight: 540;
+    letter-spacing: -0.042em;
+  }
+  .orbit-tagline span {
+    display: block;
+  }
+  .orbit-title .lead {
+    max-width: 24rem;
+    margin-top: 1.1rem;
+  }
+  .orbit-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.75rem;
+    margin-top: 1.5rem;
+  }
+  .orbit .btn {
+    border-radius: 999px;
+  }
+  .orbit .btn-outline {
+    background-color: rgb(0 0 0 / 0.45);
+  }
+  .orbit-statement {
+    position: relative;
+    max-width: 12em;
+    margin-inline: auto;
+    padding: 62svh 1.25rem 6rem;
+    text-align: center;
   }
 
   .split {
@@ -354,6 +422,18 @@
     }
     .display-xl {
       font-size: clamp(3.25rem, min(1.1rem + 5.4vw, 14svh), 7rem);
+    }
+    .orbit-tagline {
+      font-size: clamp(3.4rem, min(6.1vw, 13.2svh), 7.6rem);
+    }
+    .orbit-tagline span:nth-child(2) {
+      display: inline;
+    }
+    .orbit-tagline span:first-child {
+      display: inline;
+    }
+    .orbit-title .lead {
+      max-width: none;
     }
     .scene {
       align-items: center;
@@ -952,9 +1032,66 @@
     transform: translateY(1.6rem) scale(0.5);
   }
 }
+@keyframes turn {
+  from {
+    transform: rotate(-1.6deg);
+  }
+  to {
+    transform: rotate(1.6deg);
+  }
+}
+@keyframes light-up {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes dive {
+  from {
+    transform: none;
+    opacity: 1;
+  }
+  60% {
+    opacity: 0.42;
+  }
+  to {
+    transform: translateY(-16svh) scale(1.9);
+    opacity: 0.42;
+  }
+}
+@keyframes leave {
+  0% {
+    opacity: 1;
+    transform: none;
+    visibility: visible;
+  }
+  30%,
+  100% {
+    opacity: 0;
+    transform: translateY(-9svh);
+    visibility: hidden;
+  }
+}
+@keyframes appear {
+  0%,
+  38% {
+    opacity: 0;
+    transform: scale(0.9);
+  }
+  66%,
+  100% {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes arrive {
+  from {
+    opacity: 0;
+    transform: translateY(2.5rem);
+  }
+}
 @keyframes drift {
   from {
-    transform: scale(1.2);
+    transform: scale(1.22);
   }
   to {
     transform: none;
@@ -970,14 +1107,70 @@
 }
 /* Scroll-linked effects run on the browser's own timeline, not in JavaScript. */
 @media (prefers-reduced-motion: no-preference) {
+  .orbit-earth {
+    animation: turn 70s ease-in-out infinite alternate;
+  }
+  .orbit-tagline span {
+    animation: light-up 1.3s ease-out backwards;
+  }
+  .orbit-tagline span:nth-child(2) {
+    animation-delay: 0.25s;
+  }
+  .orbit-tagline span:nth-child(3) {
+    animation-delay: 0.5s;
+  }
   @supports (animation-timeline: view()) {
-    .scene-photo img {
-      animation-name: drift;
+    .scene-photo img,
+    .scene-text > * {
       animation-duration: 1ms;
       animation-timing-function: linear;
       animation-fill-mode: both;
       animation-timeline: --scene;
-      animation-range: cover 0% cover 100%;
+    }
+    .scene-photo img {
+      animation-name: drift;
+      animation-range: entry 0% entry 100%;
+    }
+    .scene-text > * {
+      animation-name: arrive;
+      animation-range: entry 55% entry 100%;
+    }
+
+    /* The dive: the page holds still for two more screens of scrolling. */
+    .orbit {
+      height: 280svh;
+      view-timeline-name: --orbit;
+    }
+    .orbit-stage {
+      position: sticky;
+      top: 0;
+      height: 100svh;
+    }
+    .orbit-statement {
+      position: absolute;
+      inset: 0;
+      display: grid;
+      align-content: center;
+      padding-block: 4.5rem 0;
+      pointer-events: none;
+    }
+    .orbit-dive,
+    .orbit-title,
+    .orbit-statement {
+      animation-duration: 1ms;
+      animation-timing-function: linear;
+      animation-fill-mode: both;
+      animation-timeline: --orbit;
+      animation-range: contain 0% contain 100%;
+    }
+    .orbit-dive {
+      animation-name: dive;
+    }
+    .orbit-title {
+      animation-name: leave;
+    }
+    .orbit-statement {
+      animation-name: appear;
     }
     @media (min-width: 900px) {
       .read {

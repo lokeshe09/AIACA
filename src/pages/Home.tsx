@@ -3,9 +3,10 @@ import AgentRun from '../components/AgentRun';
 import CallToAction from '../components/CallToAction';
 import Detection from '../components/Detection';
 import Greetings from '../components/Greetings';
+import Orbit from '../components/Orbit';
 import Scene from '../components/Scene';
 import Split from '../components/Split';
-import { company, services } from '../data/content';
+import { services } from '../data/content';
 import { usePageMeta } from '../lib/usePageMeta';
 
 const More = ({ to, children }: { to: string; children: string }) => (
@@ -24,41 +25,7 @@ const Home = () => {
 
   return (
     <>
-      <Scene
-        first
-        photo="india"
-        focus="58% 45%"
-        alt="The west coast of India at night, seen from the International Space Station"
-        credit="India at night. Photo: NASA"
-      >
-        <h1 className="display-hero">
-          {company.tagline.map((line) => (
-            <span key={line} className="block">
-              {line}{' '}
-            </span>
-          ))}
-        </h1>
-        <p className="lead soft mt-6 max-w-[30rem]">
-          We’re an AI company in Hyderabad. We design, train and run artificial intelligence for businesses, researchers
-          and students.
-        </p>
-        <div className="mt-8 flex flex-wrap gap-3">
-          <Link to="/contact" className="btn btn-gold">
-            Start a project
-          </Link>
-          <Link to="/services" className="btn btn-outline">
-            See what we do
-          </Link>
-        </div>
-      </Scene>
-
-      <section data-tone="light" className="tone above page-full">
-        <div className="wrap">
-          <p className="read display-xl max-w-[12em]">
-            <span>If it thinks, sees, speaks, predicts or moves by itself, we build it.</span>
-          </p>
-        </div>
-      </section>
+      <Orbit />
 
       <Scene
         photo="robonaut"
