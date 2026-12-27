@@ -10,7 +10,7 @@ const Services = () => {
     <>
       <section data-tone="black" className="tone above page-full">
         <div className="wrap grid gap-12 wide:grid-cols-[1.35fr_1fr] wide:items-end wide:gap-16">
-          <h1 className="display-hero max-w-[6em]">
+          <h1 className="display-hero max-w-[6.6em]">
             <Rise>All of AI, from one team.</Rise>
           </h1>
           <ul className="index">
