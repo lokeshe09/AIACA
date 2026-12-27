@@ -4,7 +4,7 @@ import CallToAction from '../components/CallToAction';
 import { services } from '../data/content';
 import { usePageMeta } from '../lib/usePageMeta';
 
-const wide = { x: 0.25, y: 0, size: 0.315 };
+const wide = { x: 0.25, y: 0.012, size: 0.288 };
 const narrow = { x: 0.05, y: 0.18, size: 0.33 };
 
 const Services = () => {

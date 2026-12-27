@@ -473,6 +473,8 @@ export const startEngine = (canvas: HTMLCanvasElement, onFail: () => void): (() 
   let frames = 0;
   let elapsed = 0;
 
+  let slowBefore = 0; // average frame time before the last cut in detail, until it is judged
+  let patience = 0; // how many more readings to wait before cutting detail again
   const watchSpeed = (delta: number) => {
     // Ignore page load, and pauses while the tab was in the background.
     if (intro < 1 || delta > 120) return;
@@ -482,7 +484,21 @@ export const startEngine = (canvas: HTMLCanvasElement, onFail: () => void): (() 
     const average = elapsed / frames;
     frames = 0;
     elapsed = 0;
+    if (slowBefore && average > 21 && average > slowBefore * 0.9) {
+      // Drawing less didn't help, so the drawing isn't what is slow. Give the detail back.
+      level--;
+      slowBefore = 0;
+      patience = 20;
+      resize();
+      return;
+    }
+    slowBefore = 0;
+    if (patience > 0) {
+      patience--;
+      return;
+    }
     if (average > 21 && level < levels.length - 1) {
+      slowBefore = average;
       level++;
       resize();
     }
