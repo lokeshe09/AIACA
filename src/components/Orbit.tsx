@@ -11,10 +11,11 @@ const Orbit = () => {
   const [gold, setGold] = useState(false);
 
   useEffect(() => {
-    if (!section.current || !canvas.current) return;
+    const [box, surface] = [section.current, canvas.current];
+    if (!box || !surface) return;
     return startGold({
-      section: section.current,
-      canvas: canvas.current,
+      section: box,
+      canvas: surface,
       onReady: () => setLive(true),
       onGold: setGold,
     });

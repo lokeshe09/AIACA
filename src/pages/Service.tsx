@@ -13,7 +13,7 @@ import NotFound from './NotFound';
 const Service = () => {
   const { slug } = useParams();
   const service = services.find((item) => item.slug === slug);
-  if (!service) return <NotFound />;
+  if (service === undefined) return <NotFound />;
 
   const page = servicePages[service.slug];
   const { small, alt, focus, full } = pictures[service.slug];
