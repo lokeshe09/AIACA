@@ -54,6 +54,19 @@ const MatterStop = ({
     if (ref.current) stage.update(ref.current, latest.current);
   }, [shape, group, fit, focus]);
 
+  // Marks the section while it fills the screen. Phones fade its text on this,
+  // which is much lighter than following every step of the scroll.
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || !tone) return;
+    const observer = new IntersectionObserver(
+      ([entry]) => el.toggleAttribute('data-near', entry.intersectionRatio >= 0.57),
+      { threshold: 0.57 },
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [tone]);
+
   return (
     <Tag
       ref={(el: HTMLElement | null) => {

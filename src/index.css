@@ -271,7 +271,6 @@
 
   .panel {
     height: 140svh;
-    view-timeline-name: --panel;
   }
   .panel-inner {
     position: sticky;
@@ -366,6 +365,7 @@
     }
     .panel {
       height: 150svh;
+      view-timeline-name: --panel;
     }
     .panel-inner {
       justify-content: center;
@@ -992,14 +992,27 @@
 }
 /* Scroll-linked effects run on the browser's own timeline, not in JavaScript. */
 @media (prefers-reduced-motion: no-preference) {
+  .panel-inner {
+    opacity: 0;
+    transition: opacity 0.28s;
+  }
+  .panel[data-near] .panel-inner {
+    opacity: 1;
+    transition-duration: 0.4s;
+  }
   @supports (animation-timeline: view()) {
-    .panel-inner {
-      animation-name: panel-text;
-      animation-duration: 1ms;
-      animation-timing-function: linear;
-      animation-fill-mode: both;
-      animation-timeline: --panel;
-      animation-range: cover 0% cover 100%;
+    @media (min-width: 900px) {
+      .panel-inner,
+      .panel[data-near] .panel-inner {
+        opacity: 1;
+        transition: none;
+        animation-name: panel-text;
+        animation-duration: 1ms;
+        animation-timing-function: linear;
+        animation-fill-mode: both;
+        animation-timeline: --panel;
+        animation-range: cover 0% cover 100%;
+      }
     }
     .read {
       --unread: #b4c3cc;
