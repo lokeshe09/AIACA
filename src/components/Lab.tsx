@@ -216,14 +216,14 @@ const Lab = () => {
         }}
       />
       <div className="wrap lab-text">
-        <h2 id="lab-heading" className="display-l max-w-[9.5em]">
+        <h2 id="lab-heading" className="display-l max-w-[10em]">
           This one is learning right now, on your screen.
         </h2>
-        <p className="lead mt-5 max-w-[27rem] text-white/85 wide:mt-7">
+        <p className="lead mt-5 max-w-[30rem] text-white/85">
           It’s a real neural network with one job: tell gold from blue. Click the map to add points of your own, and watch
           it change its mind.
         </p>
-        <div className="pointer-events-auto mt-7 flex flex-wrap items-center gap-2.5">
+        <div className="pointer-events-auto mt-6 flex flex-wrap items-center gap-2.5">
           <div role="group" aria-label="Colour to paint with" className="flex gap-1 rounded-lg bg-[#00233A]/70 p-1">
             {([1, 0] as const).map((value) => (
               <button
@@ -245,7 +245,7 @@ const Lab = () => {
           </button>
         </div>
         <canvas ref={graph} className="lab-graph" role="img" aria-label="The network itself. Lines thicken as connections grow stronger." />
-        <p ref={status} className="mt-5 tabular-nums text-white/85">
+        <p ref={status} className="mt-4 tabular-nums text-white/85">
           Warming up.
         </p>
         <p className="text-[0.95rem] text-white/70">It runs on your device. Nothing is sent to us.</p>

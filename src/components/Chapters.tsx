@@ -37,7 +37,7 @@ const chapters: Chapter[] = [
     caption: 'Hello, four ways.',
     layout: 'base',
     wide: { x: 0, y: 0.13, size: 0.5 },
-    narrow: { x: 0, y: 0.17, size: 0.35 },
+    narrow: { x: 0, y: 0.17, size: 0.32 },
   },
   {
     service: 'machine-learning',
@@ -65,7 +65,7 @@ const chapters: Chapter[] = [
     caption: 'Where all the arithmetic happens.',
     layout: 'base',
     wide: { x: 0, y: 0.13, size: 0.4 },
-    narrow: { x: 0, y: 0.18, size: 0.35 },
+    narrow: { x: 0, y: 0.18, size: 0.32 },
   },
   {
     service: 'ai-security',
@@ -74,7 +74,7 @@ const chapters: Chapter[] = [
     text: 'Private data stays private. We protect the model, the people whose data trained it, and everything that passes through.',
     caption: 'No two are alike. Yours shouldn’t be in anyone else’s hands.',
     layout: 'left',
-    wide: { x: 0.24, y: 0, size: 0.5 },
+    wide: { x: 0.24, y: -0.04, size: 0.46 },
     narrow: { x: 0, y: 0.18, size: 0.38 },
   },
 ];

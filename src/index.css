@@ -360,22 +360,20 @@
     }
     .caption {
       position: absolute;
-      right: 3rem;
+      left: max(3rem, calc(50vw - 47rem));
       bottom: 1.75rem;
-      width: 15rem;
+      width: 17rem;
       margin: 0;
       padding: 0;
-      text-align: right;
       text-wrap: balance;
     }
     .panel-right .caption {
-      right: auto;
-      left: 3rem;
-      text-align: left;
+      left: calc(max(3rem, 50vw - 47rem) + min(100vw - 6rem, 94rem) * 0.54);
     }
     .panel-base .caption {
       top: 6.5rem;
       bottom: auto;
+      width: 10rem;
     }
     .matter-box {
       height: 68svh;
@@ -417,15 +415,21 @@
   }
   @media (min-width: 900px) {
     .lab {
-      min-height: max(100svh, 45rem);
+      min-height: max(100svh, 41rem);
       display: flex;
       align-items: center;
+    }
+    .lab-text {
+      padding-block: 5.25rem 1.5rem;
+    }
+    .lab-text > h2 {
+      font-size: clamp(2.35rem, min(1rem + 3vw, 8svh), 4.4rem);
     }
     .lab-graph {
       display: block;
       width: min(30vw, 27rem);
-      height: clamp(8rem, 21svh, 12.5rem);
-      margin-top: 2rem;
+      height: clamp(6.5rem, 18svh, 12.5rem);
+      margin-top: 1.5rem;
     }
   }
 

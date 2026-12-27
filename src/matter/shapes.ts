@@ -684,7 +684,7 @@ const gem = (): Sampler => {
   ring(8, 0, Math.PI - 0.716, 0.686, [2, 0, 4, 1, 2, 3, 0, 4]); // main pavilion facets
   ring(16, 0.5, Math.PI - 0.77, 0.712, [4, 1, 2, 0, 3]); // lower girdle
   const cut = cutStone(planes);
-  const pose = createPose(0.2, 0.62, -0.2);
+  const pose = createPose(0.2, 0.42, -0.2);
   return (rnd) => {
     const { p, n, tone } = cut(rnd);
     return { p: pose([p[0] * 1.06, (p[1] + 0.27) * 1.06, p[2] * 1.06]), n: pose(n), tone };

@@ -11,6 +11,7 @@ import { stage, type Stop } from './stage';
  */
 
 const EPSILON = 0.0015;
+const MENU_HEIGHT = 72;
 /** Room for text beside the shape. The same condition is used in index.css. */
 const SIDE_BY_SIDE = '(min-width: 900px), (min-width: 560px) and (max-height: 540px)';
 
@@ -54,7 +55,7 @@ const paletteData = (id: ShapeId) => {
 const UNIFORMS = [
   'uView', 'uCentre', 'uRadius', 'uGrain', 'uMix', 'uIntro', 'uPresence', 'uTime', 'uTurn', 'uSpinAxis',
   'uPointer', 'uPush', 'uPaletteA', 'uPaletteB', 'uFxA', 'uFxB', 'uKind', 'uFocus', 'uSlide', 'uLook', 'uPupil',
-  'uSignalA', 'uSignalB', 'uRipple',
+  'uSignalA', 'uSignalB', 'uRipple', 'uTop',
 ] as const;
 type UniformName = (typeof UNIFORMS)[number];
 
@@ -485,6 +486,7 @@ export const startEngine = (canvas: HTMLCanvasElement): (() => void) | null => {
     gl.uniformMatrix3fv(u.uTurn, false, rotate(turn, yaw, pitch));
     gl.uniformMatrix3fv(u.uLook, false, rotate(look, lookX.value, lookY.value));
     gl.uniform1f(u.uPupil, pupil.value);
+    gl.uniform1f(u.uTop, MENU_HEIGHT * ratio);
     gl.uniform2f(
       u.uPointer,
       (pointer.x - canvasWidth / 2) * ratio,

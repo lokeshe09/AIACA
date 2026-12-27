@@ -33,6 +33,7 @@ uniform float uPupil;    // how far the pupil has opened
 uniform vec4 uSignalA;   // where signals start (xyz) and the tone they run along (w)
 uniform vec4 uSignalB;
 uniform vec3 uRipple;    // centre of the last press and its age in seconds
+uniform float uTop;      // height of the menu bar in device pixels
 
 out vec3 vColor;
 out float vSoft;
@@ -162,9 +163,13 @@ void main() {
   s += out2 / max(d2, 1.0) * exp(-ring * ring) * exp(-uRipple.z * 2.4) * uRadius * 0.22;
 
   float size = uGrain * uRadius * persp * (0.72 + 0.56 * aRandom.z) * (1.0 + scan * 0.5 + beat * 0.7) * uPresence;
+  // Shapes dissolve before they reach the menu, so its links stay readable.
+  float clear = smoothstep(uTop * 0.72, uTop * 1.35, uView.y * 0.5 - s.y);
+  size *= clear;
   gl_PointSize = clamp(size, 1.0, 64.0);
   vSoft = clamp(2.2 / max(size, 1.0), 0.06, 0.9);
   gl_Position = vec4(s / (uView * 0.5), clamp(-p.z * 0.2, -0.99, 0.99), 1.0);
+  if (clear < 0.05) gl_Position = vec4(2.0, 2.0, 2.0, 1.0);
 }
 `;
 

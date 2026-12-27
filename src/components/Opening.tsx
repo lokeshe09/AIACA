@@ -72,7 +72,7 @@ const Opening = () => {
             as="div"
             shape={shape}
             group="home"
-            wide={{ x: 0.265, y: -0.015, size: shape === 'iris' ? 0.4 : shape === 'gold' ? 0.38 : 0.37 }}
+            wide={{ x: 0.282, y: -0.03, size: shape === 'iris' ? 0.385 : 0.365 }}
             narrow={{ x: 0, y: -0.27, size: 0.42 }}
           />
         ))}

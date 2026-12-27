@@ -1,13 +1,14 @@
 import MatterStop, { type Tone } from '../matter/MatterStop';
 import type { ShapeId } from '../matter/shapes';
 
-const stages: { tone: Tone; shape: ShapeId; title: string; text: string; size: number }[] = [
+const stages: { tone: Tone; shape: ShapeId; title: string; text: string; size: number; small: number }[] = [
   {
     tone: 'black',
     shape: 'ore',
     title: 'Break it down',
     text: 'The black stage, nigredo, reduced everything to raw matter. We take your problem apart the same way, until it’s clear which data matters and what the machine has to decide.',
     size: 0.37,
+    small: 0.38,
   },
   {
     tone: 'light',
@@ -15,6 +16,7 @@ const stages: { tone: Tone; shape: ShapeId; title: string; text: string; size: n
     title: 'Purify it',
     text: 'In the white stage, albedo, the impurities were washed out. We clean, label and line up your data, because a model is only as good as what it reads.',
     size: 0.35,
+    small: 0.36,
   },
   {
     tone: 'gold',
@@ -22,6 +24,7 @@ const stages: { tone: Tone; shape: ShapeId; title: string; text: string; size: n
     title: 'Let it learn',
     text: 'The yellow stage, citrinitas, was the first hint of gold. Your model trains, then sits an exam on cases it has never seen. If it’s only guessing, it goes back.',
     size: 0.34,
+    small: 0.3,
   },
   {
     tone: 'red',
@@ -29,6 +32,7 @@ const stages: { tone: Tone; shape: ShapeId; title: string; text: string; size: n
     title: 'Put it to work',
     text: 'Red, rubedo, meant the work was complete. Ours moves into your systems at this point, where we watch over it and keep improving it.',
     size: 0.4,
+    small: 0.4,
   },
 ];
 
@@ -55,7 +59,7 @@ const FourColours = () => (
             group="home"
             tone={stage.tone}
             wide={{ x: 0.235, y: 0, size: stage.size }}
-            narrow={{ x: 0, y: 0.18, size: stage.size + 0.02 }}
+            narrow={{ x: 0, y: 0.18, size: stage.small }}
             className="panel panel-left"
           >
             <div className="panel-inner">
