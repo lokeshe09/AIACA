@@ -134,7 +134,7 @@
 
   /* ------------------------------ Actions ------------------------------ */
   .btn {
-    @apply inline-flex items-center justify-center gap-2.5 rounded-lg px-4 text-[0.97rem] font-semibold wide:px-5 wide:text-base;
+    @apply inline-flex items-center justify-center gap-2.5 rounded-full px-5 text-[0.97rem] font-semibold wide:px-6 wide:text-base;
     min-height: 3rem;
     transition: background-color 0.18s, color 0.18s, box-shadow 0.18s, transform 0.18s;
   }
@@ -195,6 +195,7 @@
     .scene {
       position: sticky;
       top: 0;
+      margin-bottom: 45svh; /* time to read before the next page arrives */
     }
   }
   .scene-photo {
@@ -289,9 +290,6 @@
     justify-content: center;
     gap: 0.75rem;
     margin-top: 1.5rem;
-  }
-  .orbit .btn {
-    border-radius: 999px;
   }
   .orbit .btn-outline {
     background-color: rgb(0 0 0 / 0.45);
