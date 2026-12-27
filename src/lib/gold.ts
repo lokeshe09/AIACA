@@ -132,7 +132,7 @@ export const startGold = ({ section, canvas, onReady, onGold }: Parts) => {
     gl.uniform1f(uGold, smooth(0, 0.5, progress));
     gl.uniform1f(uFlat, flat);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
-    if (progress > 0.4 !== isGold) {
+    if (progress > 0.22 !== isGold) {
       isGold = !isGold;
       onGold(isGold);
     }
