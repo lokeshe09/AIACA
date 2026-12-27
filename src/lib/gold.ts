@@ -124,8 +124,8 @@ export const startGold = ({ section, canvas, onReady, onGold }: Parts) => {
 
   const draw = () => {
     const progress = travel > height * 0.5 ? clamp(window.scrollY / travel) : 0;
-    const flat = smooth(0.42, 0.74, progress);
-    const risen = smooth(0, 0.5, progress);
+    const flat = smooth(0.34, 0.6, progress);
+    const risen = smooth(0, 0.66, progress);
     gl.uniform2f(places.uView, canvas.width, canvas.height);
     gl.uniform2f(places.uPointer, follow.x, follow.y);
     gl.uniform1f(places.uTime, clock);

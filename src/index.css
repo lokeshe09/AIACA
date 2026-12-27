@@ -1303,11 +1303,11 @@
 }
 @keyframes appear {
   0%,
-  56% {
+  40% {
     opacity: 0;
     transform: scale(0.94);
   }
-  76%,
+  60%,
   100% {
     opacity: 1;
     transform: none;
@@ -1329,7 +1329,7 @@
   @supports (animation-timeline: view()) {
     /* The opening holds still while the gold rises. */
     .orbit {
-      height: 320svh;
+      height: 290svh;
       view-timeline-name: --orbit;
     }
     .orbit-stage {
