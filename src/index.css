@@ -357,6 +357,12 @@
     visibility: visible;
     transition: opacity 0.5s 0.25s;
   }
+  @media (max-width: 359.98px) {
+    .roll-list p {
+      font-size: 0.95rem;
+      line-height: 1.45;
+    }
+  }
   @media (max-aspect-ratio: 4/3) {
     .roll-list .is-past {
       visibility: hidden;
