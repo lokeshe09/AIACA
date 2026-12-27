@@ -23,8 +23,8 @@
         var photo = document.createElement('link');
         photo.rel = 'preload';
         photo.as = 'image';
-        photo.imageSrcset = '/photos/earth-1280.webp 1280w, /photos/earth-1920.webp 1920w, /photos/earth-2880.webp 2880w';
-        photo.imageSizes = 'max(110vw, 150vh)';
+        photo.imageSrcset = '/photos/robot-1200.webp 1200w, /photos/robot-2200.webp 2200w';
+        photo.imageSizes = '(min-aspect-ratio: 4/3) min(162vh, 72vw), 165vw';
         photo.setAttribute('fetchpriority', 'high');
         document.head.appendChild(photo);
       }

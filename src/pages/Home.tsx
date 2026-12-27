@@ -29,19 +29,6 @@ const Home = () => {
     <>
       <Orbit />
 
-      <Scene
-        photo="robonaut"
-        focus="64% 40%"
-        alt="The gold visor and helmet of a humanoid robot"
-        credit="Robonaut 2. Photo: NASA/Keegan Barber"
-      >
-        <h2 className="display-xl"><Rise>Intelligence with hands.</Rise></h2>
-        <p className="lead soft mt-6 max-w-[27rem]">
-          Robots, cameras, drones and sensors that make up their own minds on the spot, even when the connection drops.
-        </p>
-        <More to="/services#robotics">Robotics and edge AI</More>
-      </Scene>
-
       <AgentRun />
 
       <Scene
@@ -128,7 +115,22 @@ const Home = () => {
       </Scene>
 
       <Split
+        media={
+          <img src="/photos/board.webp" width={960} height={641} loading="lazy" decoding="async" alt="Close view of the chips on a small circuit board" />
+        }
+      >
+        <h2 className="display-l">
+          <Rise>Intelligence on board.</Rise>
+        </h2>
+        <p className="lead soft mt-6 max-w-[30rem]">
+          Robots, cameras, drones and sensors that make up their own minds on the spot, even when the connection drops.
+        </p>
+        <More to="/services#robotics">Robotics and edge AI</More>
+      </Split>
+
+      <Split
         tone="paper"
+        flip
         media={
           <img src="/photos/papers.webp" width={960} height={641} loading="lazy" decoding="async" alt="Two people working through handwritten notes beside their laptops" />
         }

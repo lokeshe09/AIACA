@@ -251,10 +251,29 @@
     min-height: 100svh;
     overflow: clip;
   }
-  .orbit-dive {
+  /* The renderer reads this photograph's place, so the two always line up. */
+  .orbit-robot {
+    --w: 165vw;
+    position: absolute;
+    left: calc(50vw - var(--w) * 0.632);
+    top: calc(4.5rem - 2vw);
+    width: var(--w);
+    max-width: none;
+    aspect-ratio: 1574 / 1011;
+    opacity: 0;
+  }
+  .orbit.is-plain .orbit-robot {
+    opacity: 1;
+  }
+  .orbit-canvas {
     position: absolute;
     inset: 0;
-    transform-origin: 56% 72%;
+    width: 100%;
+    height: 100%;
+    visibility: hidden;
+  }
+  .orbit.is-live .orbit-canvas {
+    visibility: visible;
   }
   .orbit-earth {
     --w: max(110vw, 150svh);
@@ -268,13 +287,6 @@
   .orbit-earth img {
     width: 100%;
     height: 100%;
-  }
-  .orbit .photo {
-    transform: translateY(16%);
-    transition: opacity 1.8s ease-out, transform 2.8s cubic-bezier(0.12, 0.75, 0.15, 1);
-  }
-  .orbit .photo.is-ready {
-    transform: none;
   }
   .finale {
     overflow: clip;
@@ -316,16 +328,14 @@
     transform-origin: top;
   }
   .orbit-title {
-    position: relative;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    padding: clamp(5.75rem, 15svh, 9.5rem) 1.25rem 0;
-    text-align: center;
+    position: absolute;
+    inset: auto 0 0;
+    padding-block: 5rem 3rem;
+    background: linear-gradient(to top, #000000 55%, transparent);
   }
   .orbit-tagline {
-    font-size: clamp(2.5rem, 11.4vw, 5rem);
-    line-height: 1;
+    font-size: clamp(2.5rem, min(11.6vw, 8.2svh), 6rem);
+    line-height: 0.98;
     font-stretch: 108%;
     font-weight: 540;
     letter-spacing: -0.042em;
@@ -335,12 +345,11 @@
   }
   .orbit-title .lead {
     max-width: 24rem;
-    margin-top: 1.1rem;
+    margin-top: 1rem;
   }
   .orbit-actions {
     display: flex;
     flex-wrap: wrap;
-    justify-content: center;
     gap: 0.75rem;
     margin-top: 1.5rem;
   }
@@ -353,6 +362,31 @@
     margin-inline: auto;
     padding: 62svh 1.25rem 6rem;
     text-align: center;
+  }
+
+  @media (min-aspect-ratio: 4/3) {
+    .orbit-robot {
+      --w: min(162svh, 72vw);
+      left: auto;
+      right: 0;
+      top: calc((100svh - var(--w) * 0.6423) * 0.62);
+    }
+    .orbit-title {
+      inset: 0;
+      display: flex;
+      align-items: center;
+      padding-block: 4.5rem 0;
+      background: none;
+    }
+    .orbit-tagline {
+      font-size: clamp(2.2rem, min(6.2vw, 14.5svh), 8rem);
+    }
+    .orbit-title .lead {
+      margin-top: clamp(0.8rem, 3svh, 1.75rem);
+    }
+    .orbit-actions {
+      margin-top: clamp(1rem, 4svh, 2.25rem);
+    }
   }
 
   .split {
@@ -475,18 +509,6 @@
     }
     .display-xl {
       font-size: clamp(3.25rem, min(1.1rem + 5.4vw, 14svh), 7rem);
-    }
-    .orbit-tagline {
-      font-size: clamp(3.4rem, min(6.1vw, 13.2svh), 7.6rem);
-    }
-    .orbit-tagline span:nth-child(2) {
-      display: inline;
-    }
-    .orbit-tagline span:first-child {
-      display: inline;
-    }
-    .orbit-title .lead {
-      max-width: none;
     }
     .scene,
     .scene-stage {
@@ -1093,16 +1115,9 @@
   }
 }
 @keyframes dive {
-  from {
-    transform: none;
-    opacity: 1;
-  }
-  60% {
-    opacity: 0.42;
-  }
+  60%,
   to {
-    transform: translateY(-16svh) scale(1.9);
-    opacity: 0.42;
+    opacity: 0.25;
   }
 }
 @keyframes leave {
@@ -1111,20 +1126,20 @@
     transform: none;
     visibility: visible;
   }
-  30%,
+  20%,
   100% {
     opacity: 0;
-    transform: translateY(-9svh);
+    transform: translateX(-7vw);
     visibility: hidden;
   }
 }
 @keyframes appear {
   0%,
-  38% {
+  60% {
     opacity: 0;
-    transform: scale(0.9);
+    transform: scale(0.88);
   }
-  66%,
+  80%,
   100% {
     opacity: 1;
     transform: none;
@@ -1255,6 +1270,11 @@
       animation-range: cover calc(4% + var(--i) * 2.5%) cover calc(20% + var(--i) * 2.5%);
     }
 
+    .scene-text > h2 .rise-word {
+      animation-timeline: --scene;
+      animation-range: entry calc(38% + var(--i) * 8%) entry calc(62% + var(--i) * 8%);
+    }
+
     /* The network draws itself as the page arrives, then holds. */
     .network {
       animation: drift 1ms linear both;
@@ -1343,7 +1363,7 @@
 
     /* The dive: the page holds still for two more screens of scrolling. */
     .orbit {
-      height: 280svh;
+      height: 380svh;
       view-timeline-name: --orbit;
     }
     .orbit-stage {
@@ -1359,7 +1379,7 @@
       padding-block: 4.5rem 0;
       pointer-events: none;
     }
-    .orbit-dive,
+    .is-plain .orbit-robot,
     .orbit-title,
     .orbit-statement {
       animation-duration: 1ms;
@@ -1368,7 +1388,7 @@
       animation-timeline: --orbit;
       animation-range: contain 0% contain 100%;
     }
-    .orbit-dive {
+    .is-plain .orbit-robot {
       animation-name: dive;
     }
     .orbit-title {
@@ -1428,22 +1448,5 @@
   }
   .scene-photo::after {
     background: linear-gradient(to right, rgb(0 0 0 / 0.86) 4%, rgb(0 0 0 / 0.55) 45%, transparent 80%);
-  }
-  .orbit-tagline {
-    font-size: clamp(1.7rem, 11.5svh, 3.2rem);
-  }
-  .orbit-tagline span:nth-child(-n + 2) {
-    display: inline;
-  }
-  .orbit-title {
-    padding-top: 4.9rem;
-  }
-  .orbit-title .lead {
-    max-width: none;
-    margin-top: 0.6rem;
-    font-size: 1rem;
-  }
-  .orbit-actions {
-    margin-top: 0.9rem;
   }
 }
