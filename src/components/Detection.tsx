@@ -13,12 +13,24 @@ const things = [
 /** A photograph being read the way a vision model reads it. */
 const Detection = () => {
   const [seen, setSeen] = useState(false);
+  const [loaded, setLoaded] = useState(false);
   const box = useInView<HTMLElement>((visible) => visible && setSeen(true));
 
   return (
-    <figure ref={box} className={`detect ${seen ? 'is-seen' : ''}`}>
+    <figure ref={box} className={`detect ${seen && loaded ? 'is-seen' : ''}`}>
       <div className="detect-frame">
-        <img src="/photos/desk.webp" width={960} height={641} loading="lazy" decoding="async" alt="Someone working on a laptop at a wooden table by a window" />
+        <img
+          ref={(el) => {
+            if (el?.complete && el.naturalWidth && !loaded) setLoaded(true);
+          }}
+          onLoad={() => setLoaded(true)}
+          src="/photos/desk.webp"
+          width={960}
+          height={641}
+          loading="lazy"
+          decoding="async"
+          alt="Someone working on a laptop at a wooden table by a window"
+        />
         <span className="detect-beam" />
         {things.map(({ name, box: [left, top, width, height] }) => (
           <span
