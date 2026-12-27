@@ -1,0 +1,622 @@
+import { effects, palettes } from './palettes';
+import { fragmentShader, vertexShader } from './shaders';
+import { STACK_PITCH, STACK_YAW, STRIDE, buildRandom, buildShape, type ShapeId } from './shapes';
+import { stage, type Stop } from './stage';
+
+/**
+ * Draws the pigment grains: one WebGL2 context, one draw call, no libraries.
+ *
+ * Every shape lives in its own GPU buffer that is uploaded once. A morph only
+ * changes which two buffers are bound and a single number between 0 and 1.
+ */
+
+const EPSILON = 0.0015;
+const NARROW = 900;
+
+type Measured = { stop: Stop; centre: number; middle: number; width: number; height: number; hold: number };
+type Target = {
+  a: ShapeId;
+  b: ShapeId;
+  mix: number;
+  x: number;
+  y: number;
+  offset: number;
+  radius: number;
+  focus: number;
+};
+
+type Spring = { value: number; velocity: number };
+
+/** Critically damped spring: eases in and out, never overshoots. */
+const follow = (s: Spring, goal: number, time: number, dt: number) => {
+  const omega = 2 / time;
+  const x = omega * dt;
+  const decay = 1 / (1 + x + 0.48 * x * x + 0.235 * x * x * x);
+  const change = s.value - goal;
+  const temp = (s.velocity + omega * change) * dt;
+  s.velocity = (s.velocity - omega * temp) * decay;
+  s.value = goal + (change + temp) * decay;
+};
+
+const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
+const ease = (from: number, to: number, v: number) => {
+  const t = Math.min(1, Math.max(0, (v - from) / (to - from)));
+  return t * t * (3 - 2 * t);
+};
+
+const rgb = (hex: string) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255);
+const paletteData = (id: ShapeId) => {
+  const colors = palettes[id];
+  return new Float32Array(Array.from({ length: 6 }, (_, i) => rgb(colors[Math.min(i, colors.length - 1)])).flat());
+};
+
+const UNIFORMS = [
+  'uView', 'uCentre', 'uRadius', 'uGrain', 'uMix', 'uIntro', 'uPresence', 'uTime', 'uTurn', 'uSpinAxis',
+  'uPointer', 'uPush', 'uPaletteA', 'uPaletteB', 'uFxA', 'uFxB', 'uStack', 'uFocus', 'uSlide',
+] as const;
+type UniformName = (typeof UNIFORMS)[number];
+
+type Gpu = {
+  uniforms: Record<UniformName, WebGLUniformLocation | null>;
+  random: WebGLBuffer | null;
+  buffers: Map<ShapeId, WebGLBuffer>;
+};
+
+/** Starts drawing. Returns a function that stops it, or null without WebGL2. */
+export const startEngine = (canvas: HTMLCanvasElement): (() => void) | null => {
+  const context = canvas.getContext('webgl2', {
+    alpha: true,
+    antialias: false, // grains soften their own edges, which is far cheaper
+    depth: true,
+    stencil: false,
+    premultipliedAlpha: true,
+    powerPreference: 'high-performance',
+    failIfMajorPerformanceCaveat: true,
+  });
+  if (!context) return null;
+  const gl = context;
+
+  const phone = Math.min(window.screen.width, window.screen.height) < 700;
+  const count = phone ? 34000 : 76000;
+  const baseGrain = phone ? 0.03 : 0.0205;
+
+  /* ------------------------------- GPU setup ------------------------------ */
+
+  const compile = (type: number, source: string) => {
+    const shader = gl.createShader(type);
+    if (!shader) return null;
+    gl.shaderSource(shader, source);
+    gl.compileShader(shader);
+    if (!gl.getShaderParameter(shader, gl.COMPILE_STATUS) && !gl.isContextLost()) {
+      console.error(gl.getShaderInfoLog(shader));
+      return null;
+    }
+    return shader;
+  };
+
+  const shapeData = new Map<ShapeId, ArrayBuffer>();
+  const randomData = buildRandom(count);
+
+  const createGpu = (): Gpu | null => {
+    const vertex = compile(gl.VERTEX_SHADER, vertexShader);
+    const fragment = compile(gl.FRAGMENT_SHADER, fragmentShader);
+    const program = gl.createProgram();
+    if (!vertex || !fragment || !program) return null;
+    gl.attachShader(program, vertex);
+    gl.attachShader(program, fragment);
+    gl.linkProgram(program);
+    if (!gl.getProgramParameter(program, gl.LINK_STATUS)) {
+      if (!gl.isContextLost()) console.error(gl.getProgramInfoLog(program));
+      return null;
+    }
+    gl.useProgram(program);
+    const uniforms = Object.fromEntries(
+      UNIFORMS.map((name) => [name, gl.getUniformLocation(program, name)]),
+    ) as Gpu['uniforms'];
+
+    const random = gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER, random);
+    gl.bufferData(gl.ARRAY_BUFFER, randomData, gl.STATIC_DRAW);
+    for (let i = 0; i < 7; i++) gl.enableVertexAttribArray(i);
+    gl.vertexAttribPointer(6, 4, gl.UNSIGNED_BYTE, true, 0, 0);
+
+    gl.enable(gl.DEPTH_TEST);
+    gl.enable(gl.BLEND);
+    gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+    gl.clearColor(0, 0, 0, 0);
+
+    // The swirl spins around its own axis, which its pose has tilted.
+    const [cp, sp, cr, sr] = [Math.cos(0.92), Math.sin(0.92), Math.cos(-0.28), Math.sin(-0.28)];
+    gl.uniform3f(uniforms.uSpinAxis, -cp * sr, cp * cr, sp);
+    // Slabs slide along their own x axis, towards the reader.
+    const slide = -0.62;
+    gl.uniform3f(
+      uniforms.uSlide,
+      Math.cos(STACK_YAW) * slide,
+      Math.sin(STACK_YAW) * Math.sin(STACK_PITCH) * slide,
+      -Math.sin(STACK_YAW) * Math.cos(STACK_PITCH) * slide,
+    );
+    return { uniforms, random, buffers: new Map() };
+  };
+
+  let gpu = createGpu();
+  if (!gpu) return null;
+
+  const upload = (id: ShapeId, data: ArrayBuffer) => {
+    if (!gpu) return;
+    const buffer = gl.createBuffer();
+    if (!buffer) return;
+    gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
+    gl.bufferData(gl.ARRAY_BUFFER, data, gl.STATIC_DRAW);
+    gpu.buffers.set(id, buffer);
+  };
+
+  /* --------------------------------- Shapes -------------------------------- */
+
+  const requested = new Set<ShapeId>();
+  const receive = (id: ShapeId, data: ArrayBuffer) => {
+    if (shapeData.has(id)) return;
+    shapeData.set(id, data);
+    upload(id, data);
+    wake();
+  };
+  const buildHere = (id: ShapeId) => window.setTimeout(() => receive(id, buildShape(id, count)), 0);
+
+  let worker: Worker | null = null;
+  try {
+    worker = new Worker(new URL('./shapes.worker.ts', import.meta.url), { type: 'module' });
+    worker.onmessage = (event: MessageEvent<{ id: ShapeId; data: ArrayBuffer }>) =>
+      receive(event.data.id, event.data.data);
+    worker.onerror = () => {
+      worker?.terminate();
+      worker = null;
+      requested.forEach((id) => {
+        if (!shapeData.has(id)) buildHere(id);
+      });
+    };
+  } catch {
+    worker = null;
+  }
+
+  const request = (id: ShapeId) => {
+    if (requested.has(id)) return;
+    requested.add(id);
+    if (worker) worker.postMessage({ id, count });
+    else buildHere(id);
+  };
+  const ready = (id: ShapeId) => gpu !== null && gpu.buffers.has(id);
+
+  /* --------------------------------- Layout -------------------------------- */
+
+  let measured: Measured[] = [];
+  let dirty = true;
+  let viewWidth = window.innerWidth;
+  let viewHeight = window.innerHeight;
+
+  // Layout is read here only, never while scrolling.
+  const measure = () => {
+    dirty = false;
+    viewWidth = document.documentElement.clientWidth;
+    viewHeight = window.innerHeight;
+    const scroll = window.scrollY;
+    measured = [...stage.stops.values()]
+      .map((stop) => {
+        const rect = stop.el.getBoundingClientRect();
+        return {
+          stop,
+          centre: rect.top + scroll + rect.height / 2,
+          middle: rect.left + rect.width / 2,
+          width: rect.width,
+          height: rect.height,
+          hold: stop.config.fit === 'view' ? Math.max(0, (rect.height - viewHeight) / 2) : 0,
+        };
+      })
+      .sort((a, b) => a.centre - b.centre);
+    measured.forEach((m) => request(m.stop.config.shape));
+  };
+
+  const place = (m: Measured) => {
+    const { config } = m.stop;
+    const narrow = viewWidth < NARROW;
+    const spot = narrow ? config.narrow : config.wide;
+    if (config.fit === 'box') {
+      return { x: m.middle - viewWidth / 2, y: 0, radius: spot.size * Math.min(m.width, m.height) };
+    }
+    const span = narrow ? Math.min(viewWidth, viewHeight * 0.62) : Math.min(viewHeight, viewWidth * 0.62);
+    return { x: spot.x * viewWidth, y: spot.y * viewHeight, radius: spot.size * span };
+  };
+
+  const single = (m: Measured, eye: number): Target => {
+    const { shape, focus } = m.stop.config;
+    const distance = m.centre - eye;
+    const offset = Math.sign(distance) * Math.max(0, Math.abs(distance) - m.hold);
+    return { a: shape, b: shape, mix: 0, offset, focus, ...place(m) };
+  };
+
+  const resolve = (): Target | null => {
+    if (!measured.length) return null;
+    const eye = window.scrollY + viewHeight / 2;
+    let i = -1;
+    while (i + 1 < measured.length && measured[i + 1].centre <= eye) i++;
+    if (i < 0) return single(measured[0], eye);
+    const here = measured[i];
+    const next = measured[i + 1];
+    if (!next) return single(here, eye);
+    const along = (eye - here.centre) / Math.max(1, next.centre - here.centre);
+    if (here.stop.config.group !== next.stop.config.group) return single(along < 0.5 ? here : next, eye);
+
+    const mix = ease(0.26, 0.74, along);
+    const [p, q] = [place(here), place(next)];
+    return {
+      a: here.stop.config.shape,
+      b: next.stop.config.shape,
+      mix,
+      offset: 0,
+      x: lerp(p.x, q.x, mix),
+      y: lerp(p.y, q.y, mix),
+      radius: lerp(p.radius, q.radius, mix),
+      focus: lerp(here.stop.config.focus, next.stop.config.focus, mix),
+    };
+  };
+
+  /* ---------------------------------- State --------------------------------- */
+
+  let shapeA: ShapeId | null = null;
+  let shapeB: ShapeId | null = null;
+  let boundA: ShapeId | null = null;
+  let boundB: ShapeId | null = null;
+  const morph: Spring = { value: 0, velocity: 0 };
+  let travel: { to: 0 | 1; time: number } | null = null;
+
+  const x: Spring = { value: 0, velocity: 0 };
+  const y: Spring = { value: 0, velocity: 0 };
+  const radius: Spring = { value: 0, velocity: 0 };
+  const focus: Spring = { value: -1, velocity: 0 };
+  const presence: Spring = { value: 0, velocity: 0 };
+  const carry: Spring = { value: 0, velocity: 0 }; // keeps the shape in place when the page changes
+  const turnX: Spring = { value: 0, velocity: 0 };
+  const turnY: Spring = { value: 0, velocity: 0 };
+  const push: Spring = { value: 0, velocity: 0 };
+  let intro = 0;
+  let lastY = 0;
+  let version = stage.getVersion();
+  let settleUntil = 0;
+
+  const pointer = { x: 0, y: 0, active: false };
+
+  const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
+  let still = motion.matches;
+
+  const startTravel = (from: ShapeId, to: ShapeId, time: number) => {
+    shapeA = from;
+    shapeB = to;
+    morph.value = 0;
+    morph.velocity = 0;
+    travel = { to: 1, time };
+  };
+
+  /** Moves the visible pair of shapes towards the wanted pair, without jumps. */
+  const advanceMorph = (target: Target, dt: number) => {
+    let { a, b, mix } = target;
+    if (!ready(a) && !ready(b)) return;
+    if (!ready(a)) [a, mix] = [b, 0];
+    if (!ready(b)) [b, mix] = [a, 0];
+    if (a === b) mix = 0;
+
+    if (still) {
+      shapeA = shapeB = mix < 0.5 ? a : b;
+      morph.value = morph.velocity = 0;
+      travel = null;
+      return;
+    }
+    if (!shown || shapeA === null || shapeB === null) {
+      // Nothing is on screen, so there is nothing to animate from.
+      shapeA = a;
+      shapeB = b;
+      morph.value = mix;
+      morph.velocity = 0;
+      travel = null;
+      return;
+    }
+
+    if (travel) {
+      const heading = travel.to === 1 ? shapeB : shapeA;
+      const wanted = heading === a || heading === b;
+      follow(morph, travel.to, wanted ? travel.time : Math.min(travel.time, 0.14), dt);
+      if (Math.abs(morph.value - travel.to) > EPSILON) return;
+      morph.value = travel.to;
+      morph.velocity = 0;
+      travel = null;
+    }
+
+    if (shapeA === b && shapeB === a && a !== b) {
+      [shapeA, shapeB] = [a, b];
+      morph.value = 1 - morph.value;
+      morph.velocity = -morph.velocity;
+    }
+
+    if (shapeA !== a || shapeB !== b) {
+      const settled = morph.value < EPSILON ? shapeA : morph.value > 1 - EPSILON ? shapeB : null;
+      if (settled === null) {
+        const aFits = shapeA === a || shapeA === b;
+        const bFits = shapeB === a || shapeB === b;
+        const to = aFits === bFits ? (morph.value < 0.5 ? 0 : 1) : aFits ? 0 : 1;
+        travel = { to, time: 0.16 };
+        follow(morph, to, 0.16, dt);
+        return;
+      }
+      if (settled === a || settled === b) {
+        shapeA = a;
+        shapeB = b;
+        morph.value = settled === a ? 0 : 1;
+        morph.velocity = 0;
+      } else {
+        startTravel(settled, mix < 0.5 ? a : b, 0.4);
+        follow(morph, 1, 0.4, dt);
+        return;
+      }
+    }
+
+    follow(morph, mix, 0.11, dt);
+    morph.value = Math.min(1, Math.max(0, morph.value));
+    if (Math.abs(morph.value - mix) < EPSILON * 0.5) morph.value = mix;
+  };
+
+  /* -------------------------------- Quality -------------------------------- */
+
+  // If a device cannot keep up, lower the resolution first, then the grain count.
+  const levels = [
+    { scale: 1, share: 1 },
+    { scale: 0.8, share: 0.85 },
+    { scale: 0.66, share: 0.65 },
+    { scale: 0.5, share: 0.45 },
+  ];
+  let level = 0;
+  let frames = 0;
+  let elapsed = 0;
+
+  const watchSpeed = (delta: number) => {
+    // Ignore page load, and pauses while the tab was in the background.
+    if (intro < 1 || delta > 120) return;
+    frames++;
+    elapsed += delta;
+    if (frames < 50) return;
+    const average = elapsed / frames;
+    frames = 0;
+    elapsed = 0;
+    if (average > 21 && level < levels.length - 1) {
+      level++;
+      resize();
+    }
+  };
+
+  let ratio = 1;
+  const resize = () => {
+    const cap = phone ? 2 : 1.5;
+    ratio = Math.min(window.devicePixelRatio || 1, cap) * levels[level].scale;
+    const width = Math.max(1, Math.round(canvas.clientWidth * ratio));
+    const height = Math.max(1, Math.round(canvas.clientHeight * ratio));
+    if (canvas.width !== width || canvas.height !== height) {
+      canvas.width = width;
+      canvas.height = height;
+      gl.viewport(0, 0, width, height);
+    }
+  };
+
+  /* ---------------------------------- Draw ---------------------------------- */
+
+  const bindShape = (id: ShapeId, first: number) => {
+    const buffer = gpu?.buffers.get(id);
+    if (!buffer) return;
+    gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
+    gl.vertexAttribPointer(first, 3, gl.FLOAT, false, STRIDE, 0);
+    gl.vertexAttribPointer(first + 1, 3, gl.BYTE, true, STRIDE, 12);
+    gl.vertexAttribPointer(first + 2, 1, gl.UNSIGNED_BYTE, false, STRIDE, 15);
+  };
+
+  const turn = new Float32Array(9);
+  const draw = (time: number, centreY: number) => {
+    if (!gpu || !shapeA || !shapeB) return;
+    const u = gpu.uniforms;
+    if (boundA !== shapeA) {
+      bindShape(shapeA, 0);
+      gl.uniform3fv(u.uPaletteA, paletteData(shapeA));
+      gl.uniform4fv(u.uFxA, effects[shapeA]);
+      boundA = shapeA;
+    }
+    if (boundB !== shapeB) {
+      bindShape(shapeB, 3);
+      gl.uniform3fv(u.uPaletteB, paletteData(shapeB));
+      gl.uniform4fv(u.uFxB, effects[shapeB]);
+      boundB = shapeB;
+    }
+
+    const yaw = (still ? 0 : Math.sin(time * 0.36) * 0.2) + turnX.value * 0.32;
+    const pitch = (still ? 0 : Math.sin(time * 0.27) * 0.05) + turnY.value * 0.18;
+    const [cy, sy, cp, sp] = [Math.cos(yaw), Math.sin(yaw), Math.cos(pitch), Math.sin(pitch)];
+    // Column by column: yaw first, then pitch.
+    turn.set([cy, sp * sy, -cp * sy, 0, cp, sp, sy, -sp * cy, cp * cy]);
+
+    const share = levels[level].share;
+    gl.uniform2f(u.uView, canvas.width, canvas.height);
+    gl.uniform2f(u.uCentre, x.value * ratio, centreY * ratio);
+    gl.uniform1f(u.uRadius, radius.value * ratio);
+    gl.uniform1f(u.uGrain, baseGrain / Math.sqrt(share));
+    gl.uniform1f(u.uMix, morph.value);
+    gl.uniform1f(u.uIntro, intro);
+    gl.uniform1f(u.uPresence, presence.value);
+    gl.uniform1f(u.uTime, still ? 4 : time);
+    gl.uniformMatrix3fv(u.uTurn, false, turn);
+    gl.uniform2f(
+      u.uPointer,
+      (pointer.x - canvas.clientWidth / 2) * ratio,
+      (canvas.clientHeight / 2 - pointer.y) * ratio,
+    );
+    gl.uniform1f(u.uPush, push.value);
+    gl.uniform2f(u.uStack, shapeA === 'stack' ? 1 : 0, shapeB === 'stack' ? 1 : 0);
+    gl.uniform1f(u.uFocus, focus.value);
+
+    gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+    gl.drawArrays(gl.POINTS, 0, Math.floor(count * share));
+  };
+
+  let frame = 0;
+  let previous = 0;
+  let clock = 0;
+  let shown = false;
+
+  const show = (value: boolean) => {
+    if (shown === value) return;
+    shown = value;
+    canvas.style.visibility = value ? 'visible' : 'hidden';
+  };
+
+  const tick = (now: number) => {
+    frame = 0;
+    if (!gpu) return;
+    const delta = previous ? now - previous : 16;
+    previous = now;
+    const dt = Math.min(delta, 50) / 1000;
+    clock += dt;
+
+    const pageChanged = version !== stage.getVersion();
+    if (dirty || pageChanged) measure();
+    const target = resolve();
+
+    if (target) {
+      if (pageChanged) {
+        version = stage.getVersion();
+        if (shown) carry.value = lastY - (target.y - target.offset);
+        carry.velocity = 0;
+        y.value = target.y;
+        y.velocity = 0;
+        settleUntil = now + 900;
+      }
+      const first = shapeA === null || !shown;
+      advanceMorph(target, dt);
+      if (first || still) {
+        x.value = target.x;
+        y.value = target.y;
+        radius.value = target.radius;
+        focus.value = target.focus;
+        x.velocity = y.velocity = radius.velocity = focus.velocity = 0;
+        carry.value = carry.velocity = 0;
+      } else {
+        const time = now < settleUntil ? 0.3 : 0.1;
+        follow(x, target.x, time, dt);
+        follow(y, target.y, time, dt);
+        follow(radius, target.radius, time, dt);
+        follow(focus, target.focus, 0.1, dt);
+        follow(carry, 0, 0.3, dt);
+      }
+      lastY = y.value - target.offset + carry.value;
+    }
+
+    // Canvas and window heights differ while a phone's address bar is showing.
+    const centreY = lastY + (canvas.clientHeight - viewHeight) / 2;
+    const reach = radius.value * 1.6;
+    const inView = target !== null && shapeA !== null && Math.abs(lastY) - reach < viewHeight / 2;
+
+    if (still) presence.value = inView ? 1 : 0;
+    else follow(presence, inView ? 1 : 0, inView ? 0.16 : 0.08, dt);
+    const visible = shapeA !== null && (inView || (target === null && presence.value > 0.02));
+    show(visible);
+    if (!visible) {
+      previous = 0;
+      frames = elapsed = 0;
+      return; // sleep until something calls wake()
+    }
+
+    if (intro < 1) intro = still ? 1 : Math.min(1, intro + dt / 1.9);
+    follow(turnX, pointer.active ? (pointer.x / viewWidth) * 2 - 1 : 0, 0.35, dt);
+    follow(turnY, pointer.active ? (pointer.y / viewHeight) * 2 - 1 : 0, 0.35, dt);
+    follow(push, pointer.active && !still ? 1 : 0, 0.25, dt);
+
+    draw(clock, centreY);
+    if (still) {
+      previous = 0;
+      return;
+    }
+    watchSpeed(delta);
+    frame = requestAnimationFrame(tick);
+  };
+
+  function wake() {
+    if (!frame) frame = requestAnimationFrame(tick);
+  }
+
+  /* --------------------------------- Events --------------------------------- */
+
+  const onResize = () => {
+    dirty = true;
+    resize();
+    wake();
+  };
+  const onPointerMove = (event: PointerEvent) => {
+    if (event.pointerType !== 'mouse') return;
+    pointer.x = event.clientX;
+    pointer.y = event.clientY;
+    pointer.active = true;
+  };
+  const onPointerLeave = () => {
+    pointer.active = false;
+  };
+  const onMotionChange = () => {
+    still = motion.matches;
+    wake();
+  };
+  const onLost = (event: Event) => {
+    event.preventDefault();
+    gpu = null;
+    if (frame) cancelAnimationFrame(frame);
+    frame = 0;
+    show(false);
+  };
+  const onRestored = () => {
+    gpu = createGpu();
+    boundA = boundB = null;
+    shapeData.forEach((data, id) => upload(id, data));
+    canvas.width = canvas.height = 1;
+    resize();
+    wake();
+  };
+  const onStage = () => {
+    dirty = true;
+    wake();
+  };
+
+  const layout = new ResizeObserver(() => {
+    dirty = true;
+    wake();
+  });
+  layout.observe(document.body);
+
+  window.addEventListener('scroll', wake, { passive: true });
+  window.addEventListener('resize', onResize);
+  window.addEventListener('pointermove', onPointerMove, { passive: true });
+  document.documentElement.addEventListener('pointerleave', onPointerLeave);
+  motion.addEventListener('change', onMotionChange);
+  canvas.addEventListener('webglcontextlost', onLost);
+  canvas.addEventListener('webglcontextrestored', onRestored);
+  const unsubscribe = stage.subscribe(onStage);
+
+  resize();
+  wake();
+
+  return () => {
+    if (frame) cancelAnimationFrame(frame);
+    layout.disconnect();
+    unsubscribe();
+    window.removeEventListener('scroll', wake);
+    window.removeEventListener('resize', onResize);
+    window.removeEventListener('pointermove', onPointerMove);
+    document.documentElement.removeEventListener('pointerleave', onPointerLeave);
+    motion.removeEventListener('change', onMotionChange);
+    canvas.removeEventListener('webglcontextlost', onLost);
+    canvas.removeEventListener('webglcontextrestored', onRestored);
+    worker?.terminate();
+    gpu?.buffers.forEach((buffer) => gl.deleteBuffer(buffer));
+    gl.deleteBuffer(gpu?.random ?? null);
+    gpu = null;
+  };
+};

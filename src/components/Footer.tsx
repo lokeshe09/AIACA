@@ -1,127 +1,86 @@
-import React from 'react';
 import { Link } from 'react-router-dom';
-import { Mail, Phone, MapPin, Github, Linkedin, Code2, ExternalLink, Twitter, MessageCircle } from 'lucide-react';
+import { company, services, socialLinks } from '../data/content';
+import Logo from './Logo';
 
-const Footer = () => {
-  return (
-    <footer className="relative bg-gradient-to-b from-gray-900 to-gray-950 text-white overflow-hidden">
-      <div className="absolute inset-0 bg-grid-pattern opacity-5"></div>
-      
-      <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-20 pb-12">
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-12 mb-16">
-          {/* Company Info */}
-          <div className="space-y-6">
-            <div className="flex items-center space-x-2">
-              <Code2 className="h-8 w-8 text-indigo-400" />
-              <span className="text-2xl font-bold bg-gradient-to-r from-indigo-400 to-purple-400 bg-clip-text text-transparent">
-                AICRAFTALCHEMY
-              </span>
-            </div>
-            <p className="text-gray-400">
-              Transforming ideas into digital reality through AI innovation and creative excellence.
-            </p>
-            <div className="flex space-x-4">
-              <a href="https://github.com/aicraftalchemy" target="_blank" rel="noopener noreferrer"
-                className="p-2 rounded-full bg-gray-800 hover:bg-indigo-600 transition-colors duration-300">
-                <Github className="h-5 w-5" />
-              </a>
-              <a href="https://linkedin.com/company/aicraftalchemy" target="_blank" rel="noopener noreferrer"
-                className="p-2 rounded-full bg-gray-800 hover:bg-indigo-600 transition-colors duration-300">
-                <Linkedin className="h-5 w-5" />
-              </a>
-              <a href="https://twitter.com/aicraftalchemy" target="_blank" rel="noopener noreferrer"
-                className="p-2 rounded-full bg-gray-800 hover:bg-indigo-600 transition-colors duration-300">
-                <Twitter className="h-5 w-5" />
-              </a>
-              <a href="https://wa.me/917661081043" target="_blank" rel="noopener noreferrer"
-                className="p-2 rounded-full bg-gray-800 hover:bg-indigo-600 transition-colors duration-300">
-                <MessageCircle className="h-5 w-5" />
-              </a>
-            </div>
-          </div>
-          
-          {/* Quick Links */}
-          <div className="space-y-6">
-            <h4 className="text-lg font-semibold mb-4">Quick Links</h4>
-            <ul className="space-y-3">
-              {[
-                { to: '/about', text: 'About' },
-                { to: '/services', text: 'Services' },
-                { to: '/skills', text: 'Skills' },
-                { to: '/projects', text: 'Projects' },
-                { to: '/contact', text: 'Contact' },
-              ].map((link) => (
-                <li key={link.to}>
-                  <Link 
-                    to={link.to}
-                    className="text-gray-400 hover:text-white transition-colors duration-200 flex items-center group"
-                  >
-                    <ExternalLink className="h-4 w-4 mr-2 transform group-hover:translate-x-1 transition-transform" />
-                    {link.text}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </div>
-          
-          {/* Services */}
-          <div className="space-y-6">
-            <h4 className="text-lg font-semibold mb-4">Services</h4>
-            <ul className="space-y-3">
-              {[
-                'AI Solutions',
-                'Machine Learning',
-                'Computer Vision',
-                'NLP',
-              ].map((service) => (
-                <li key={service}>
-                  <Link 
-                    to="/services"
-                    className="text-gray-400 hover:text-white transition-colors duration-200 flex items-center group"
-                  >
-                    <ExternalLink className="h-4 w-4 mr-2 transform group-hover:translate-x-1 transition-transform" />
-                    {service}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </div>
-          
-          {/* Contact */}
-          <div className="space-y-6">
-            <h4 className="text-lg font-semibold mb-4">Contact</h4>
-            <ul className="space-y-4">
-              <li>
-                <a href="mailto:aicraftalchemy@gmail.com" className="text-gray-400 hover:text-white transition-colors duration-200 flex items-center">
-                  <Mail className="h-5 w-5 mr-3 text-indigo-400" />
-                  aicraftalchemy@gmail.com
-                </a>
-              </li>
-              <li>
-                <a href="tel:+917661081043" className="text-gray-400 hover:text-white transition-colors duration-200 flex items-center">
-                  <Phone className="h-5 w-5 mr-3 text-indigo-400" />
-                  +91 7661081043
-                </a>
-              </li>
-              <li className="flex items-center text-gray-400">
-                <MapPin className="h-5 w-5 mr-3 text-indigo-400" />
-                Hyderabad, India
-              </li>
-            </ul>
-          </div>
+const pages = [
+  { text: 'Projects', to: '/projects' },
+  { text: 'Services', to: '/services' },
+  { text: 'Skills', to: '/skills' },
+  { text: 'About', to: '/about' },
+  { text: 'Contact', to: '/contact' },
+];
+
+const item = 'inline-block py-1 text-white/75 transition-colors hover:text-white';
+
+const Footer = () => (
+  <footer className="on-dark above bg-prussian text-white">
+    <div className="wrap">
+      <div className="grid gap-12 border-t border-white/15 py-16 sm:grid-cols-2 wide:grid-cols-[2fr_1fr_1.4fr_1.4fr]">
+        <div>
+          <Link to="/" aria-label="AICRAFTALCHEMY, home" className="inline-block">
+            <Logo />
+          </Link>
+          <p className="mt-5 max-w-[19rem] text-white/75">{company.tagline}</p>
         </div>
-        
-        {/* Copyright */}
-        <div className="border-t border-gray-800 pt-8">
-          <div className="text-center text-gray-400">
-            <p className="text-sm">
-              © 2024-2025 <span className="text-white">AICRAFTALCHEMY</span>. All rights reserved.
-            </p>
-          </div>
+        <nav aria-label="Pages">
+          <h2 className="mb-3 font-semibold">Company</h2>
+          <ul>
+            {pages.map((page) => (
+              <li key={page.to}>
+                <Link to={page.to} className={item}>
+                  {page.text}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </nav>
+        <nav aria-label="Services">
+          <h2 className="mb-3 font-semibold">Services</h2>
+          <ul>
+            {services.map((service) => (
+              <li key={service.slug}>
+                <Link to={`/services#${service.slug}`} className={item}>
+                  {service.title}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </nav>
+        <div>
+          <h2 className="mb-3 font-semibold">Get in touch</h2>
+          <ul>
+            <li>
+              <a href={`mailto:${company.email}`} className={item}>
+                {company.email}
+              </a>
+            </li>
+            <li>
+              <a href={company.phoneLink} className={item}>
+                {company.phone}
+              </a>
+            </li>
+            <li>
+              <a href={company.map} target="_blank" rel="noopener noreferrer" className={item}>
+                {company.city}
+              </a>
+            </li>
+          </ul>
+          <ul className="mt-4 flex flex-wrap gap-x-5">
+            {socialLinks.map((social) => (
+              <li key={social.name}>
+                <a href={social.link} target="_blank" rel="noopener noreferrer" className={item}>
+                  {social.name}
+                </a>
+              </li>
+            ))}
+          </ul>
         </div>
       </div>
-    </footer>
-  );
-};
+      <p className="pb-10 text-sm text-white/60">
+        © 2024 to {new Date().getFullYear()} {company.name}. All rights reserved.
+      </p>
+    </div>
+  </footer>
+);
 
 export default Footer;

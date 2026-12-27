@@ -2,37 +2,420 @@
 @tailwind components;
 @tailwind utilities;
 
-.bg-grid-pattern {
-  background-image: linear-gradient(to right, #e5e7eb 1px, transparent 1px),
-    linear-gradient(to bottom, #e5e7eb 1px, transparent 1px);
-  background-size: 24px 24px;
+/* Arial adjusted to the width of Mona Sans, so text does not jump when the font arrives. */
+@font-face {
+  font-family: 'Mona Fallback';
+  src: local('Arial');
+  size-adjust: 104%;
 }
 
-@keyframes float {
-  0% { transform: translateY(0px); }
-  50% { transform: translateY(-20px); }
-  100% { transform: translateY(0px); }
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+  }
+  body {
+    @apply bg-white font-sans text-ink;
+    font-size: 1.0625rem;
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+  p {
+    text-wrap: pretty;
+  }
+  :focus-visible {
+    outline: 2px solid #2743e3;
+    outline-offset: 3px;
+    border-radius: 4px;
+  }
+  .on-dark :focus-visible {
+    outline-color: #f6b01e;
+  }
+  ::selection {
+    background: #f6b01e;
+    color: #06293f;
+  }
 }
 
-.animate-float {
-  animation: float 6s ease-in-out infinite;
+@layer components {
+  .wrap {
+    @apply mx-auto w-full max-w-[1440px] px-5 wide:px-12;
+  }
+
+  /* ------------------------------- Type -------------------------------- */
+  .display-xl,
+  .display-l,
+  .display-m {
+    font-stretch: 112%;
+    font-weight: 560;
+    letter-spacing: -0.035em;
+  }
+  .display-xl {
+    font-size: clamp(2.75rem, 1.1rem + 6.3vw, 7rem);
+    line-height: 0.96;
+  }
+  .display-l {
+    font-size: clamp(2.35rem, 1.3rem + 3.9vw, 4.9rem);
+    line-height: 1;
+  }
+  .display-m {
+    font-size: clamp(1.7rem, 1.2rem + 1.75vw, 2.85rem);
+    line-height: 1.08;
+    letter-spacing: -0.028em;
+  }
+  .title {
+    font-size: clamp(1.3rem, 1.15rem + 0.5vw, 1.6rem);
+    line-height: 1.2;
+    font-weight: 600;
+    letter-spacing: -0.018em;
+  }
+  .lead {
+    font-size: clamp(1.125rem, 1.02rem + 0.45vw, 1.4rem);
+    line-height: 1.45;
+    letter-spacing: -0.008em;
+  }
+
+  /* ------------------------------ Actions ------------------------------ */
+  .btn {
+    @apply inline-flex items-center justify-center gap-2.5 rounded-lg px-5 text-base font-semibold;
+    min-height: 3rem;
+    transition: background-color 0.18s, color 0.18s, box-shadow 0.18s, transform 0.18s;
+  }
+  .btn:active {
+    transform: scale(0.98);
+  }
+  .btn-ink {
+    @apply bg-ink text-white;
+  }
+  .btn-ink:hover {
+    @apply bg-ultramarine;
+  }
+  .btn-line {
+    @apply bg-white text-ink;
+    box-shadow: inset 0 0 0 1.5px #b7c5cd;
+  }
+  .btn-line:hover {
+    box-shadow: inset 0 0 0 1.5px #06293f;
+  }
+  .btn-gold {
+    @apply bg-orpiment text-ink;
+  }
+  .btn-gold:hover {
+    @apply bg-white;
+  }
+  .btn-glass {
+    @apply text-white;
+    box-shadow: inset 0 0 0 1.5px rgb(255 255 255 / 0.4);
+  }
+  .btn-glass:hover {
+    box-shadow: inset 0 0 0 1.5px #fff;
+  }
+  .link {
+    text-decoration: underline;
+    text-decoration-thickness: 1.5px;
+    text-underline-offset: 0.25em;
+    text-decoration-color: color-mix(in srgb, currentColor 35%, transparent);
+    transition: text-decoration-color 0.18s;
+  }
+  .link:hover {
+    text-decoration-color: currentColor;
+  }
+
+  /* ------------------------------- Matter ------------------------------ */
+  /* Section backgrounds < canvas (1) < text (2) < navigation (50). */
+  .matter {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100vh;
+    height: 100lvh;
+    z-index: 1;
+    pointer-events: none;
+    visibility: hidden;
+  }
+  .above {
+    position: relative;
+    z-index: 2;
+  }
+  .matter-box {
+    @apply h-[44svh] w-full;
+  }
+
+  .hero {
+    min-height: 100svh;
+    display: flex;
+  }
+  .hero-text {
+    position: relative;
+    z-index: 2;
+    padding-top: 7.5rem;
+    padding-bottom: 4rem;
+  }
+
+  .panel {
+    height: 135svh;
+    view-timeline-name: --panel;
+  }
+  .panel-inner {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    height: 100svh;
+    display: flex;
+    align-items: flex-end;
+    padding-bottom: clamp(1.5rem, 6svh, 4rem);
+  }
+
+  /* Without WebGL each shape becomes a plain disc of its pigment. */
+  .no-matter .hero,
+  .no-matter .panel-inner,
+  .no-matter .matter-box {
+    background: radial-gradient(circle at 50% 28%, var(--pigment) 0 5.5rem, transparent 5.6rem) no-repeat;
+  }
+
+  @media (min-width: 900px) {
+    .hero {
+      align-items: center;
+    }
+    .hero-text {
+      padding-top: 6rem;
+    }
+    .panel {
+      height: 145svh;
+    }
+    .panel-inner {
+      align-items: center;
+      padding-bottom: 0;
+    }
+    .matter-box {
+      height: 68svh;
+    }
+    .no-matter .hero,
+    .no-matter .panel-inner {
+      background-image: radial-gradient(circle at 75% 50%, var(--pigment) 0 11rem, transparent 11.1rem);
+    }
+    .no-matter .panel-right .panel-inner {
+      background-image: radial-gradient(circle at 25% 50%, var(--pigment) 0 11rem, transparent 11.1rem);
+    }
+  }
+
+  /* ------------------------------- Tiles ------------------------------- */
+  .tile {
+    @apply relative z-[2] flex flex-col overflow-hidden rounded-2xl p-6 wide:p-8;
+    min-height: 25rem;
+  }
+
+  /* A flat stack of server slabs, opened up on hover. */
+  .slabs {
+    position: absolute;
+    left: 50%;
+    top: 58%;
+    width: 11rem;
+    height: 11rem;
+    transform-style: preserve-3d;
+    transform: translate(-50%, -50%) rotateX(58deg) rotateZ(-45deg);
+  }
+  .slab {
+    position: absolute;
+    inset: 0;
+    border-radius: 1.25rem;
+    transform: translateZ(calc((var(--i) - 1.5) * 2.1rem));
+    transition: transform 0.6s cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+  .tile:hover .slab {
+    transform: translateZ(calc((var(--i) - 1.5) * 3.2rem));
+  }
+
+  .wire {
+    stroke-dasharray: 3 9;
+    stroke-linecap: round;
+  }
+  .tile:hover .wire {
+    animation: wire 0.7s linear infinite;
+  }
+
+  .redact {
+    position: relative;
+    white-space: nowrap;
+  }
+  .redact::after {
+    content: '';
+    position: absolute;
+    inset: 0.08em -0.12em;
+    border-radius: 0.2em;
+    background: #06293f;
+    transform-origin: left;
+    transform: scaleX(0);
+    transition: transform 0.45s cubic-bezier(0.6, 0, 0.2, 1) calc(var(--i, 0) * 90ms);
+  }
+  .is-redacted .redact::after {
+    transform: scaleX(1);
+  }
+
+  .frames {
+    perspective: 1100px;
+  }
+  .frames-body {
+    transform-style: preserve-3d;
+    transform: rotateX(calc(8deg + var(--ry, 0) * -9deg)) rotateY(calc(-20deg + var(--rx, 0) * 14deg));
+    transition: transform 0.35s cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+
+  /* ------------------------------ Elements ----------------------------- */
+  .element {
+    @apply flex aspect-square flex-col justify-between rounded-lg p-2.5 text-left wide:aspect-[1.25] wide:p-3.5;
+    transition: transform 0.25s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.25s;
+  }
+  .element:hover,
+  .element[aria-pressed='true'] {
+    transform: translateY(-4px) scale(1.03);
+    box-shadow: 0 14px 28px -12px rgb(0 47 75 / 0.55);
+  }
+  .element[aria-pressed='true'] {
+    outline: 3px solid #06293f;
+    outline-offset: 2px;
+  }
+
+  .scene {
+    perspective: 1500px;
+    view-timeline-name: --scene;
+  }
+
+  /* ------------------------------ Disclosure --------------------------- */
+  .fold {
+    display: grid;
+    grid-template-rows: 0fr;
+    visibility: hidden;
+    transition: grid-template-rows 0.4s cubic-bezier(0.2, 0.8, 0.2, 1), visibility 0.4s;
+  }
+  .fold > div {
+    overflow: hidden;
+  }
+  .fold.is-open {
+    grid-template-rows: 1fr;
+    visibility: visible;
+  }
+
+  /* -------------------------------- Form ------------------------------- */
+  .field {
+    @apply w-full rounded-lg bg-white px-4 py-3 text-base text-ink;
+    box-shadow: inset 0 0 0 1.5px #91a5b1;
+    transition: box-shadow 0.18s;
+  }
+  .field:hover {
+    box-shadow: inset 0 0 0 1.5px #06293f;
+  }
+  .field:focus {
+    outline: none;
+    box-shadow: inset 0 0 0 2.5px #2743e3;
+  }
+
+  .bubble-in {
+    animation: bubble-in 0.4s cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+  }
+  .menu-in {
+    animation: menu-in 0.25s ease-out;
+  }
 }
 
-@keyframes blob {
-  0% { transform: translate(0px, 0px) scale(1); }
-  33% { transform: translate(30px, -50px) scale(1.1); }
-  66% { transform: translate(-20px, 20px) scale(0.9); }
-  100% { transform: translate(0px, 0px) scale(1); }
+@keyframes wire {
+  to {
+    stroke-dashoffset: -24;
+  }
+}
+@keyframes bubble-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.97);
+  }
+}
+@keyframes menu-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes panel-text {
+  0%,
+  26% {
+    opacity: 0;
+  }
+  40%,
+  60% {
+    opacity: 1;
+  }
+  74%,
+  100% {
+    opacity: 0;
+  }
+}
+@keyframes read {
+  from {
+    background-position: 100% 0;
+  }
+  to {
+    background-position: 0% 0;
+  }
+}
+@keyframes lay-flat {
+  from {
+    transform: translateY(40px) rotateX(42deg) scale(0.94);
+  }
+  to {
+    transform: none;
+  }
 }
 
-.animate-blob {
-  animation: blob 7s infinite;
+/* Scroll-linked effects run on the browser's own timeline, not in JavaScript. */
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .panel-inner {
+      animation-name: panel-text;
+      animation-duration: 1ms;
+      animation-timing-function: linear;
+      animation-fill-mode: both;
+      animation-timeline: --panel;
+      animation-range: cover 0% cover 100%;
+    }
+    .read {
+      view-timeline-name: --read;
+    }
+    .read > span {
+      color: transparent;
+      background-image: linear-gradient(90deg, #06293f 0 49.5%, #b4c3cc 50.5% 100%);
+      background-size: 200% 100%;
+      -webkit-background-clip: text;
+      background-clip: text;
+      animation-name: read;
+      animation-duration: 1ms;
+      animation-timing-function: linear;
+      animation-fill-mode: both;
+      animation-timeline: --read;
+      animation-range: cover 22% cover 62%;
+    }
+    .scene > .scene-body {
+      animation-name: lay-flat;
+      animation-duration: 1ms;
+      animation-timing-function: linear;
+      animation-fill-mode: both;
+      animation-timeline: --scene;
+      animation-range: entry 0% cover 42%;
+      transform-origin: 50% 100%;
+    }
+  }
 }
 
-.animation-delay-2000 {
-  animation-delay: 2s;
-}
-
-.animation-delay-4000 {
-  animation-delay: 4s;
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }

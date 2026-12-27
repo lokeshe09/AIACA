@@ -1,146 +1,183 @@
-import React from 'react';
-import { motion } from 'framer-motion';
-import { Mail, Github, Linkedin, MapPin, Phone, Twitter, MessageCircle } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
+import MatterStop from '../matter/MatterStop';
+import { company, officeHours, openingHours, services, socialLinks } from '../data/content';
+import { usePageMeta } from '../lib/usePageMeta';
+
+const isOpenNow = () => {
+  // India is 5½ hours ahead of UTC all year round.
+  const india = new Date(Date.now() + 5.5 * 60 * 60 * 1000);
+  const hours = openingHours[india.getUTCDay()];
+  const now = india.getUTCHours() + india.getUTCMinutes() / 60;
+  return hours !== null && now >= hours[0] && now < hours[1];
+};
 
 const Contact = () => {
-  const contactInfo = [
-    {
-      icon: <Mail className="h-6 w-6" />,
-      title: 'Email',
-      content: 'aicraftalchemy@gmail.com',
-      link: 'mailto:aicraftalchemy@gmail.com',
-    },
-    {
-      icon: <Phone className="h-6 w-6" />,
-      title: 'Phone',
-      content: '+91 7661081043',
-      link: 'tel:+917661081043',
-    },
-    {
-      icon: <MapPin className="h-6 w-6" />,
-      title: 'Location',
-      content: 'Hyderabad, India',
-      link: 'https://maps.google.com',
-    },
-  ];
+  usePageMeta(
+    'Contact | AICRAFTALCHEMY',
+    'Start an AI project with AICRAFTALCHEMY. Write to us by email or WhatsApp, or call +91 7661081043.',
+  );
+  const [params] = useSearchParams();
+  const asked = services.find((service) => service.slug === params.get('service'));
+  const [name, setName] = useState('');
+  const [service, setService] = useState(asked?.title ?? '');
+  const [message, setMessage] = useState('');
+  const [open, setOpen] = useState(isOpenNow);
+  const form = useRef<HTMLFormElement>(null);
 
-  const socialLinks = [
-    {
-      icon: <Github className="h-8 w-8" />,
-      name: 'GitHub',
-      link: 'https://github.com/aicraftalchemy',
-    },
-    {
-      icon: <Linkedin className="h-8 w-8" />,
-      name: 'LinkedIn',
-      link: 'https://linkedin.com/company/aicraftalchemy',
-    },
-    {
-      icon: <Twitter className="h-8 w-8" />,
-      name: 'Twitter',
-      link: 'https://twitter.com/aicraftalchemy',
-    },
-    {
-      icon: <MessageCircle className="h-8 w-8" />,
-      name: 'WhatsApp',
-      link: 'https://wa.me/917661081043',
-    },
+  useEffect(() => {
+    const timer = window.setInterval(() => setOpen(isOpenNow()), 60_000);
+    return () => window.clearInterval(timer);
+  }, []);
+
+  const send = (channel: 'whatsapp' | 'email') => {
+    if (!form.current?.reportValidity()) return;
+    const text = [
+      `Hello, I’m ${name.trim()}.`,
+      service && `I’d like to talk about: ${service}`,
+      message.trim(),
+    ]
+      .filter(Boolean)
+      .join('\n\n');
+    if (channel === 'whatsapp') {
+      window.open(`${company.whatsapp}?text=${encodeURIComponent(text)}`, '_blank', 'noopener,noreferrer');
+    } else {
+      const subject = `Project enquiry from ${name.trim()}`;
+      window.location.href = `mailto:${company.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(text)}`;
+    }
+  };
+
+  const details = [
+    { label: 'Email', text: company.email, link: `mailto:${company.email}` },
+    { label: 'Phone', text: company.phone, link: company.phoneLink },
+    { label: 'Office', text: company.city, link: company.map },
   ];
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-indigo-50 via-white to-purple-50 py-20">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.5 }}
-          className="text-center mb-16"
-        >
-          <h1 className="text-4xl md:text-5xl font-bold text-gray-900 mb-4">Get in Touch</h1>
-          <p className="text-xl text-gray-600 max-w-3xl mx-auto">
-            Ready to revolutionize your business with AI? Let's discuss how we can help transform your ideas into reality.
+    <>
+      <section className="wrap grid pt-24 wide:min-h-[86svh] wide:grid-cols-2 wide:items-center wide:pt-20">
+        <MatterStop
+          as="div"
+          shape="bubble"
+          group="contact"
+          fit="box"
+          wide={{ x: 0, y: 0, size: 0.42 }}
+          narrow={{ x: 0, y: 0, size: 0.44 }}
+          className="matter-box !h-[34svh] wide:order-2 wide:!h-[68svh]"
+        />
+        <div className="above mt-4 wide:mt-0">
+          <h1 className="display-xl max-w-[6em]">Tell us what you want to build.</h1>
+          <p className="lead mt-6 max-w-[29rem] text-slate wide:mt-8">
+            A few lines are enough to start. We’ll reply with questions, ideas or a plan.
           </p>
-        </motion.div>
-
-        <div className="grid md:grid-cols-2 gap-12">
-          <motion.div
-            initial={{ opacity: 0, x: -20 }}
-            animate={{ opacity: 1, x: 0 }}
-            transition={{ duration: 0.5, delay: 0.2 }}
-            className="space-y-8"
-          >
-            <div className="bg-white rounded-2xl shadow-xl p-8">
-              <h2 className="text-2xl font-semibold text-gray-900 mb-6">Contact Information</h2>
-              <div className="space-y-6">
-                {contactInfo.map((item, index) => (
-                  <a
-                    key={index}
-                    href={item.link}
-                    className="flex items-center p-4 rounded-lg hover:bg-indigo-50 transition-colors duration-200 group"
-                  >
-                    <div className="p-3 bg-indigo-100 rounded-lg text-indigo-600 group-hover:bg-indigo-200 transition-colors duration-200">
-                      {item.icon}
-                    </div>
-                    <div className="ml-4">
-                      <h3 className="text-sm font-medium text-gray-500">{item.title}</h3>
-                      <p className="text-lg font-medium text-gray-900">{item.content}</p>
-                    </div>
-                  </a>
-                ))}
-              </div>
-            </div>
-          </motion.div>
-
-          <motion.div
-            initial={{ opacity: 0, x: 20 }}
-            animate={{ opacity: 1, x: 0 }}
-            transition={{ duration: 0.5, delay: 0.4 }}
-            className="space-y-8"
-          >
-            <div className="bg-white rounded-2xl shadow-xl p-8">
-              <h2 className="text-2xl font-semibold text-gray-900 mb-6">Connect With Us</h2>
-              <p className="text-gray-600 mb-8">
-                Follow us on social media to stay updated with our latest AI innovations and breakthroughs.
-              </p>
-              <div className="grid grid-cols-2 gap-4">
-                {socialLinks.map((social, index) => (
-                  <a
-                    key={index}
-                    href={social.link}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="flex items-center p-4 bg-indigo-50 rounded-lg text-indigo-600 hover:bg-indigo-100 transition-all duration-200 group"
-                  >
-                    <div className="mr-3 group-hover:scale-110 transition-transform duration-200">
-                      {social.icon}
-                    </div>
-                    <span className="font-medium">{social.name}</span>
-                  </a>
-                ))}
-              </div>
-            </div>
-
-            <div className="bg-gradient-to-r from-indigo-600 to-purple-600 rounded-2xl shadow-xl p-8 text-white">
-              <h2 className="text-2xl font-semibold mb-4">Office Hours</h2>
-              <div className="space-y-3">
-                <p className="flex justify-between">
-                  <span>Monday - Friday</span>
-                  <span>9:00 AM - 6:00 PM</span>
-                </p>
-                <p className="flex justify-between">
-                  <span>Saturday</span>
-                  <span>10:00 AM - 4:00 PM</span>
-                </p>
-                <p className="flex justify-between">
-                  <span>Sunday</span>
-                  <span>Closed</span>
-                </p>
-              </div>
-            </div>
-          </motion.div>
         </div>
-      </div>
-    </div>
+      </section>
+
+      <section className="above bg-white pb-24 pt-14 wide:pb-36 wide:pt-10">
+        <div className="wrap grid gap-14 wide:grid-cols-[1.25fr_1fr] wide:gap-20">
+          <form
+            ref={form}
+            onSubmit={(event) => {
+              event.preventDefault();
+              send('whatsapp');
+            }}
+            className="rounded-2xl bg-chalk p-6 wide:p-10"
+          >
+            <div className="grid gap-6 sm:grid-cols-2">
+              <label className="block font-semibold">
+                Your name
+                <input
+                  required
+                  name="name"
+                  autoComplete="name"
+                  value={name}
+                  onChange={(event) => setName(event.target.value)}
+                  className="field mt-2 font-normal"
+                />
+              </label>
+              <label className="block font-semibold">
+                What you need
+                <select
+                  name="service"
+                  value={service}
+                  onChange={(event) => setService(event.target.value)}
+                  className="field mt-2 h-[3rem] font-normal"
+                >
+                  <option value="">I’m not sure yet</option>
+                  {services.map((option) => (
+                    <option key={option.slug}>{option.title}</option>
+                  ))}
+                </select>
+              </label>
+            </div>
+            <label className="mt-6 block font-semibold">
+              Your idea
+              <textarea
+                required
+                name="message"
+                rows={6}
+                maxLength={1500}
+                value={message}
+                onChange={(event) => setMessage(event.target.value)}
+                className="field mt-2 resize-y font-normal"
+              />
+            </label>
+            <div className="mt-7 flex flex-wrap gap-3">
+              <button type="submit" className="btn btn-ink">
+                Send on WhatsApp
+              </button>
+              <button type="button" onClick={() => send('email')} className="btn btn-line">
+                Send by email
+              </button>
+            </div>
+            <p className="mt-5 max-w-[34rem] text-[0.95rem] text-slate">
+              This opens WhatsApp or your email app with the message filled in, ready for you to send. Nothing is stored on
+              this website.
+            </p>
+          </form>
+
+          <div className="space-y-12">
+            <dl className="space-y-6">
+              {details.map((detail) => (
+                <div key={detail.label}>
+                  <dt className="text-slate">{detail.label}</dt>
+                  <dd className="title mt-0.5 break-words">
+                    <a
+                      href={detail.link}
+                      className="link"
+                      {...(detail.link.startsWith('http') && { target: '_blank', rel: 'noopener noreferrer' })}
+                    >
+                      {detail.text}
+                    </a>
+                  </dd>
+                </div>
+              ))}
+            </dl>
+            <div>
+              <h2 className="title">{open ? 'We’re open now' : 'We’re closed right now'}</h2>
+              <dl className="mt-3">
+                {officeHours.map((row) => (
+                  <div key={row.day} className="flex justify-between gap-4 border-b border-line py-2.5">
+                    <dt>{row.day}</dt>
+                    <dd className="text-slate">{row.time}</dd>
+                  </div>
+                ))}
+              </dl>
+              <p className="mt-3 text-[0.95rem] text-slate">Times are in India Standard Time.</p>
+            </div>
+            <ul className="flex flex-wrap gap-x-6 gap-y-2">
+              {socialLinks.map((social) => (
+                <li key={social.name}>
+                  <a href={social.link} target="_blank" rel="noopener noreferrer" className="link font-semibold">
+                    {social.name}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </div>
+      </section>
+    </>
   );
 };
 

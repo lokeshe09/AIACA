@@ -1,122 +1,167 @@
-import React from 'react';
-import { motion } from 'framer-motion';
-import { ArrowRight, Code2, Brain, Sparkles, Bot, Zap, Shield, Globe } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
+import MatterStop from '../matter/MatterStop';
+import ServiceTiles from '../components/ServiceTiles';
+import ElementTable from '../components/ElementTable';
+import CallToAction from '../components/CallToAction';
+import { mission, projects } from '../data/content';
+import { usePageMeta } from '../lib/usePageMeta';
 
-const Home = () => {
-  const features = [
-    {
-      icon: <Brain className="h-6 w-6" />,
-      title: "AI Innovation",
-      description: "Cutting-edge artificial intelligence solutions"
-    },
-    {
-      icon: <Zap className="h-6 w-6" />,
-      title: "Fast Development",
-      description: "Rapid deployment of smart solutions"
-    },
-    {
-      icon: <Shield className="h-6 w-6" />,
-      title: "Secure Systems",
-      description: "Enterprise-grade security protocols"
-    },
-    {
-      icon: <Globe className="h-6 w-6" />,
-      title: "Global Reach",
-      description: "Worldwide AI implementation"
-    }
-  ];
+const goTo = (id: string) => {
+  const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  document.getElementById(id)?.scrollIntoView({ behavior: still ? 'auto' : 'smooth', block: 'start' });
+};
+
+/** Five pigments at the edge of the screen: where you are, and a way to jump. */
+const Rail = () => {
+  const [active, setActive] = useState<string | null>(null);
+
+  useEffect(() => {
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) if (entry.isIntersecting) setActive(entry.target.id);
+      },
+      { rootMargin: '-50% 0px -50% 0px' },
+    );
+    projects.forEach((project) => {
+      const el = document.getElementById(project.slug);
+      if (el) observer.observe(el);
+    });
+    return () => observer.disconnect();
+  }, []);
 
   return (
-    <div className="relative min-h-screen overflow-hidden">
-      {/* Background Elements */}
-      <div className="absolute inset-0 bg-gradient-to-br from-indigo-50 via-white to-purple-50">
-        <div className="absolute inset-0 bg-grid-pattern opacity-5"></div>
-        <div className="absolute top-20 left-10 w-72 h-72 bg-purple-300 rounded-full mix-blend-multiply filter blur-xl opacity-20 animate-blob"></div>
-        <div className="absolute top-40 right-10 w-72 h-72 bg-indigo-300 rounded-full mix-blend-multiply filter blur-xl opacity-20 animate-blob animation-delay-2000"></div>
-        <div className="absolute -bottom-8 left-40 w-72 h-72 bg-blue-300 rounded-full mix-blend-multiply filter blur-xl opacity-20 animate-blob animation-delay-4000"></div>
-      </div>
-
-      {/* Hero Section */}
-      <div className="relative pt-32 pb-20 px-4 sm:px-6 lg:px-8">
-        <div className="max-w-7xl mx-auto">
-          <div className="text-center">
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.5 }}
-              className="relative inline-block mb-4"
+    <nav aria-label="Jump to a project" className="sticky top-[50svh] z-[3] hidden h-0 wide:block">
+      <ul className="absolute right-3 -translate-y-1/2">
+        {projects.map((project) => (
+          <li key={project.slug}>
+            <button
+              type="button"
+              onClick={() => goTo(project.slug)}
+              aria-label={project.title}
+              aria-current={active === project.slug ? 'true' : undefined}
+              className="group grid h-10 w-10 place-items-center"
             >
-              <div className="flex items-center justify-center space-x-2 bg-white/90 backdrop-blur-sm px-4 py-2 rounded-full shadow-lg">
-                <Code2 className="h-5 w-5 text-indigo-600" />
-                <span className="text-sm font-medium text-gray-800">Next-Gen AI Solutions</span>
-              </div>
-            </motion.div>
+              <span
+                className={`block w-2.5 rounded-full transition-[height] duration-300 ${
+                  active === project.slug ? 'h-8' : 'h-2.5 group-hover:h-4'
+                }`}
+                style={{ background: project.color }}
+              />
+            </button>
+          </li>
+        ))}
+      </ul>
+    </nav>
+  );
+};
 
-            <motion.h1
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.5, delay: 0.2 }}
-              className="text-5xl md:text-7xl font-bold text-gray-900 mb-6 leading-tight"
-            >
-              Your Vision, Our Innovation,
-              <span className="block mt-2 bg-gradient-to-r from-indigo-600 via-purple-600 to-indigo-600 bg-clip-text text-transparent">
-                One Solution
-              </span>
-            </motion.h1>
+const Home = () => {
+  usePageMeta(
+    'AICRAFTALCHEMY | We turn raw ideas into working AI',
+    'AICRAFTALCHEMY builds machine learning, conversational AI, computer vision and custom software for businesses, from Hyderabad, India.',
+  );
+  const first = useRef(projects[0].slug);
 
-            <motion.p
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.5, delay: 0.4 }}
-              className="text-xl text-gray-600 mb-10 max-w-2xl mx-auto"
-            >
-              Pioneering the future through AI innovation and creative excellence, delivering transformative solutions that redefine possibilities.
-            </motion.p>
-
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.5, delay: 0.6 }}
-              className="flex flex-col sm:flex-row justify-center gap-4 sm:gap-6 mb-20"
-            >
-              <Link
-                to="/contact"
-                className="group inline-flex items-center px-8 py-3 text-lg font-medium text-white bg-gradient-to-r from-indigo-600 to-purple-600 rounded-lg shadow-lg hover:shadow-xl transition-all duration-300 transform hover:-translate-y-1"
-              >
-                Get Started
-                <ArrowRight className="ml-2 h-5 w-5 transform group-hover:translate-x-1 transition-transform" />
-              </Link>
-              <Link
-                to="/projects"
-                className="inline-flex items-center px-8 py-3 text-lg font-medium text-indigo-600 bg-white border-2 border-indigo-600 rounded-lg shadow-lg hover:shadow-xl transition-all duration-300 transform hover:-translate-y-1 hover:bg-indigo-50"
-              >
-                View Projects
-              </Link>
-            </motion.div>
-          </div>
-
-          {/* Features Grid */}
-          <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-8 max-w-6xl mx-auto">
-            {features.map((feature, index) => (
-              <motion.div
-                key={index}
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.5, delay: 0.8 + index * 0.1 }}
-                className="group bg-white/80 backdrop-blur-sm p-6 rounded-xl shadow-lg hover:shadow-xl transition-all duration-300 transform hover:-translate-y-1"
-              >
-                <div className="p-3 bg-gradient-to-br from-indigo-50 to-purple-50 rounded-lg inline-block mb-4 group-hover:bg-gradient-to-br group-hover:from-indigo-100 group-hover:to-purple-100 transition-all duration-300">
-                  {React.cloneElement(feature.icon, { className: "text-indigo-600" })}
-                </div>
-                <h3 className="text-lg font-semibold text-gray-900 mb-2">{feature.title}</h3>
-                <p className="text-gray-600">{feature.description}</p>
-              </motion.div>
-            ))}
+  return (
+    <>
+      <MatterStop
+        shape="swirl"
+        group="home"
+        wide={{ x: 0.235, y: -0.01, size: 0.36 }}
+        narrow={{ x: 0, y: -0.25, size: 0.44 }}
+        className="hero"
+      >
+        <div className="wrap hero-text">
+          <h1 className="display-xl max-w-[6.4em]">We turn raw ideas into working AI.</h1>
+          <p className="lead mt-6 max-w-[29rem] text-slate wide:mt-8">
+            We’re an AI company in Hyderabad. We design, build and deploy machine learning, conversational AI and computer
+            vision for businesses.
+          </p>
+          <div className="mt-8 flex flex-wrap gap-3 wide:mt-10">
+            <Link to="/contact" className="btn btn-ink">
+              Start a project
+            </Link>
+            <button type="button" onClick={() => goTo(first.current)} className="btn btn-line">
+              See what we’ve built
+            </button>
           </div>
         </div>
-      </div>
-    </div>
+      </MatterStop>
+
+      <section aria-labelledby="projects-heading">
+        <h2 id="projects-heading" className="sr-only">
+          Projects
+        </h2>
+        <Rail />
+        {projects.map((project, i) => {
+          const right = i % 2 === 1;
+          return (
+            <MatterStop
+              key={project.slug}
+              as="article"
+              id={project.slug}
+              shape={project.shape}
+              group="home"
+              wide={{ x: right ? -0.23 : 0.23, y: 0, size: 0.35 }}
+              narrow={{ x: 0, y: 0.17, size: 0.4 }}
+              className={`panel ${right ? 'panel-right' : ''}`}
+            >
+              <div className="panel-inner">
+                <div className="wrap">
+                  <div className={`max-w-[34rem] ${right ? 'wide:ml-[56%]' : ''}`}>
+                    <h3 className="display-l">{project.title}</h3>
+                    <p className="lead mt-4 text-slate wide:mt-6">{project.description}</p>
+                    <ul className="mt-5 grid grid-cols-2 gap-x-6 gap-y-1.5 text-[0.98rem] font-medium wide:mt-7">
+                      {project.features.map((feature) => (
+                        <li key={feature}>{feature}</li>
+                      ))}
+                    </ul>
+                    <p className="mt-5 wide:mt-8">
+                      <Link to={`/projects?project=${project.slug}`} className="link font-semibold">
+                        More about {project.title}
+                      </Link>
+                    </p>
+                  </div>
+                </div>
+              </div>
+            </MatterStop>
+          );
+        })}
+      </section>
+
+      <section className="above bg-white py-20 wide:py-32">
+        <div className="wrap">
+          <h2 className="display-m mb-10 max-w-[24em] wide:mb-14">
+            Six services, one team. <span className="text-slate">Try them out: the tiles below are working examples.</span>
+          </h2>
+          <ServiceTiles />
+        </div>
+      </section>
+
+      <section className="above bg-white pb-20 wide:pb-36">
+        <div className="wrap">
+          <h2 className="display-m mb-10 max-w-[24em] wide:mb-14">
+            Every compound starts with the right elements. <span className="text-slate">These are the ones we work with.</span>
+          </h2>
+          <div className="scene">
+            <div className="scene-body">
+              <ElementTable />
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section className="above bg-white pb-24 wide:pb-44">
+        <div className="wrap">
+          <p className="read display-l max-w-[21em]">
+            <span>{mission}</span>
+          </p>
+        </div>
+      </section>
+
+      <CallToAction />
+    </>
   );
 };
 
