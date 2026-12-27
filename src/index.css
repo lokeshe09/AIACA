@@ -344,7 +344,7 @@
 
   @media (min-width: 900px) {
     .display-hero {
-      font-size: clamp(3.5rem, min(7.7vw, 17svh), 9.5rem);
+      font-size: clamp(3.3rem, min(6.7vw, 17svh), 7.6rem);
     }
     .display-xl {
       font-size: clamp(3.25rem, min(1.1rem + 6.1vw, 15svh), 7.5rem);
@@ -444,6 +444,8 @@
     inset: 0;
     width: 100%;
     height: 100%;
+  }
+  .lab-dots {
     cursor: crosshair;
     touch-action: pan-y;
   }
@@ -552,7 +554,7 @@
   .run-step.is-waiting::before {
     transform: scale(0.2);
   }
-  .run-step.is-working::before {
+  .is-live .run-step.is-working::before {
     animation: thinking 0.62s ease-in-out infinite alternate;
   }
   .run-step:not(.is-done)::after {
@@ -732,12 +734,6 @@
     line-height: 1.15;
     color: rgb(255 255 255 / 0.7);
   }
-  .ptable:not(.is-in) .cell {
-    opacity: 0;
-  }
-  .ptable.is-in .cell {
-    animation: cell-in 0.55s cubic-bezier(0.2, 1.2, 0.4, 1) var(--wait) backwards;
-  }
   .ptable-families {
     display: flex;
     flex-wrap: wrap;
@@ -778,6 +774,12 @@
       --cell-h: clamp(2.95rem, calc((100svh - 12rem) / 9.4), 5.2rem);
       margin-top: 3.5rem;
       padding-inline: 3rem;
+    }
+    .ptable:not(.is-in) .cell {
+      opacity: 0;
+    }
+    .ptable.is-in .cell {
+      animation: cell-in 0.5s cubic-bezier(0.2, 1.2, 0.4, 1) var(--wait) backwards;
     }
     /* Search and details sit in the gap at the top of the table. */
     .ptable-panel {

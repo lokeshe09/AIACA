@@ -239,6 +239,7 @@ export const startEngine = (canvas: HTMLCanvasElement, onFail: () => void): (() 
   /* --------------------------------- Layout -------------------------------- */
 
   let measured: Measured[] = [];
+  let covers: [top: number, bottom: number][] = []; // stretches where nothing of the canvas shows
   let dirty = true;
   let viewWidth = window.innerWidth;
   let viewHeight = window.innerHeight;
@@ -271,6 +272,16 @@ export const startEngine = (canvas: HTMLCanvasElement, onFail: () => void): (() 
         };
       })
       .sort((a, b) => a.centre - b.centre);
+    covers = [];
+    [...document.querySelectorAll('.tone.above')]
+      .map((el) => el.getBoundingClientRect())
+      .sort((a, b) => a.top - b.top)
+      .forEach((rect) => {
+        const last = covers[covers.length - 1];
+        const [top, bottom] = [rect.top + scroll, rect.bottom + scroll];
+        if (last && top <= last[1] + 1) last[1] = Math.max(last[1], bottom);
+        else covers.push([top, bottom]);
+      });
     // Shapes nearest to the visitor are built first.
     const eye = scroll + viewHeight / 2;
     [...measured]
@@ -632,6 +643,14 @@ export const startEngine = (canvas: HTMLCanvasElement, onFail: () => void): (() 
     const pageChanged = version !== stage.getVersion();
     if (dirty || pageChanged) measure();
     const scroll = window.scrollY;
+    if (covers.some(([top, bottom]) => top <= scroll + 1 && bottom >= scroll + viewHeight - 1)) {
+      // Fully hidden behind a section: rest until the page moves again.
+      version = stage.getVersion();
+      lastScroll = scroll;
+      show(false);
+      previous = frames = elapsed = 0;
+      return;
+    }
     const speed = pageChanged ? 0 : (scroll - lastScroll) / Math.max(dt, 0.008);
     lastScroll = scroll;
     follow(lean, Math.max(-1, Math.min(1, speed / 4500)) * 0.24, 0.16, dt);

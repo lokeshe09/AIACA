@@ -40,16 +40,21 @@ const ScrollManager = () => {
       if (positions.current) positions.current[current.current] = window.scrollY;
     };
     const save = () => {
+      remember();
       try {
         sessionStorage.setItem(STORE, JSON.stringify(positions.current));
       } catch {
         // Private browsing can refuse storage; the page still works.
       }
     };
-    window.addEventListener('scroll', remember, { passive: true });
+    // Reading the position while scrolling would slow the page down, so it is
+    // noted only when somebody is about to leave: a click, or back and forward.
+    window.addEventListener('click', remember, { capture: true });
+    window.addEventListener('popstate', remember, { capture: true });
     window.addEventListener('pagehide', save);
     return () => {
-      window.removeEventListener('scroll', remember);
+      window.removeEventListener('click', remember, { capture: true });
+      window.removeEventListener('popstate', remember, { capture: true });
       window.removeEventListener('pagehide', save);
     };
   }, []);

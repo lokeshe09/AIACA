@@ -127,7 +127,7 @@ const AgentRun = () => {
   };
 
   return (
-    <section ref={box} data-tone="light" className="tone above run" aria-labelledby="run-heading">
+    <section ref={box} data-tone="light" className={`tone above run ${visible ? 'is-live' : ''}`} aria-labelledby="run-heading">
       <div className="wrap run-layout">
         <div>
           <h2 id="run-heading" className="display-l">

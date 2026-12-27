@@ -23,6 +23,7 @@ type Plane = { scale: number; x: number; y: number };
 /** A real neural network that visitors can teach by painting points. */
 const Lab = () => {
   const map = useRef<HTMLCanvasElement>(null);
+  const dots = useRef<HTMLCanvasElement>(null);
   const graph = useRef<HTMLCanvasElement>(null);
   const status = useRef<HTMLParagraphElement>(null);
   const [label, setLabel] = useState<0 | 1>(1);
@@ -36,8 +37,9 @@ const Lab = () => {
     send: null as ((request: LabRequest) => void) | null,
   });
 
+  /** The coloured map: painted small, then stretched over the section by the browser. */
   const paintMap = useCallback(() => {
-    const { frame, samples, plane } = state.current;
+    const { frame } = state.current;
     const el = map.current;
     const context = el?.getContext('2d');
     if (!el || !context) return;
@@ -55,6 +57,15 @@ const Lab = () => {
       context.imageSmoothingQuality = 'high';
       context.drawImage(state.current.small, 0, 0, el.width, el.height);
     }
+  }, []);
+
+  /** The points, on a sheet of their own that only changes when they do. */
+  const paintDots = useCallback(() => {
+    const { samples, plane } = state.current;
+    const el = dots.current;
+    const context = el?.getContext('2d');
+    if (!el || !context) return;
+    context.clearRect(0, 0, el.width, el.height);
     const r = Math.max(4.5, plane.scale * 0.021);
     context.lineWidth = r * 0.66;
     context.strokeStyle = '#ffffff';
@@ -115,9 +126,9 @@ const Lab = () => {
       now.kind = kind;
       now.samples = createSamples(kind);
       now.send?.({ type: 'start', samples: now.samples });
-      paintMap();
+      paintDots();
     },
-    [paintMap],
+    [paintDots],
   );
 
   useEffect(() => {
@@ -143,7 +154,7 @@ const Lab = () => {
     }
 
     const resize = () => {
-      const [el, side] = [map.current, graph.current];
+      const [el, side] = [dots.current, graph.current];
       if (!el) return;
       const ratio = Math.min(window.devicePixelRatio || 1, 1.5);
       el.width = Math.max(1, Math.round(el.clientWidth * ratio));
@@ -165,17 +176,17 @@ const Lab = () => {
         top: plane.y / plane.scale,
         bottom: -(el.height - plane.y) / plane.scale,
       });
-      paintMap();
+      paintDots();
       paintGraph();
     };
     const observer = new ResizeObserver(resize);
-    if (map.current) observer.observe(map.current);
+    if (dots.current) observer.observe(dots.current);
     return () => {
       observer.disconnect();
       now.send = null;
       stop();
     };
-  }, [paintMap, paintGraph]);
+  }, [paintMap, paintDots, paintGraph]);
 
   const box = useInView<HTMLElement>((visible) => {
     const now = state.current;
@@ -196,14 +207,15 @@ const Lab = () => {
     const sample: Sample = { x, y, label };
     now.samples = [...now.samples, sample];
     now.send?.({ type: 'add', sample });
-    paintMap();
+    paintDots();
   };
 
   return (
     <section ref={box} data-tone="dark" className="tone lab above" aria-labelledby="lab-heading">
+      <canvas ref={map} width={FIELD.cols * 4} height={FIELD.rows * 4} className="lab-map" aria-hidden="true" />
       <canvas
-        ref={map}
-        className="lab-map"
+        ref={dots}
+        className="lab-map lab-dots"
         role="img"
         aria-label="A map covered in gold and blue points. The network colours the map to match as it learns."
         onPointerDown={(event) => {
