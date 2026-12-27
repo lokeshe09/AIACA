@@ -4,7 +4,7 @@ import { company } from '../data/content';
 import { afterPaint } from '../lib/afterPaint';
 import { startGold } from '../lib/gold';
 
-/** The opening: dark liquid metal that scrolling turns into gold. */
+/** The opening: a sheet of gold in the dark, which scrolling draws up over the screen. */
 const Orbit = () => {
   const section = useRef<HTMLElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
@@ -14,7 +14,7 @@ const Orbit = () => {
   useEffect(() => {
     const [box, surface] = [section.current, canvas.current];
     if (!box || !surface) return;
-    // Preparing the metal is heavy work, so the words come first.
+    // Preparing the drawing is heavy work, so the words come first.
     let stop: (() => void) | undefined;
     const cancel = afterPaint(() => {
       stop = startGold({

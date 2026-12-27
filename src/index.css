@@ -1327,7 +1327,7 @@
     animation: word 0.9s cubic-bezier(0.15, 0.8, 0.2, 1) calc(0.1s + var(--i) * 0.06s) backwards;
   }
   @supports (animation-timeline: view()) {
-    /* The opening holds still while the metal turns to gold. */
+    /* The opening holds still while the gold rises. */
     .orbit {
       height: 320svh;
       view-timeline-name: --orbit;

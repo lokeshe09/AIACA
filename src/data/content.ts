@@ -6,10 +6,10 @@ export const company = {
   name: 'AICRAFTALCHEMY',
   /** Other ways people type the name. */
   otherNames: ['AI Craft Alchemy', 'Aicraft Alchemy'],
-  /** The website's address. After buying a domain, change it here and everything follows. */
-  site: 'https://aiaca.vercel.app',
+  /** The website's address. Search engines are told that this is the real one. */
+  site: 'https://www.aicraftalchemy.com',
   /** When the words on the website last changed. Search engines read this. */
-  updated: '2026-12-27',
+  updated: '2026-12-28',
   tagline: ['Your vision,', 'our innovation,', 'one solution.'],
   email: 'aicraftalchemy@gmail.com',
   phone: '+91 7661081043',

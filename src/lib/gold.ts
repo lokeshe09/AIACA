@@ -1,6 +1,6 @@
 /**
- * The opening surface: dark liquid metal that answers the pointer and turns to
- * gold as the page is scrolled. Drawn from scratch every frame, with no picture.
+ * The opening: two sheets of gold in the dark, swaying slowly. Scrolling draws
+ * them up until they fill the screen. Drawn every frame, with no picture.
  */
 
 const VERTEX = `#version 300 es
@@ -11,58 +11,56 @@ void main() {
 
 const FRAGMENT = `#version 300 es
 precision highp float;
-uniform vec2 uView, uPointer, uPush;
+uniform vec2 uView, uPointer;
 uniform float uTime, uGold, uFlat;
 out vec4 color;
 
-// Slow folds, each bending the next.
-float surface(vec2 p) {
-  float t = uTime;
-  p += 0.55 * sin(p.yx * vec2(1.1, 1.4) + vec2(t * 0.31, -t * 0.23) + vec2(0.4, 2.1));
-  p += 0.36 * sin(p.yx * vec2(2.1, 1.7) + vec2(-t * 0.27, t * 0.19) + vec2(3.7, 1.2));
-  p += 0.17 * sin(p.yx * vec2(3.6, 3.1) + vec2(t * 0.22, t * 0.29) + vec2(1.9, 5.3));
-  return 0.5 * sin(p.x * 1.5 + p.y * 2.3) + 0.24 * sin(p.x * 2.9 - p.y * 1.6 + 1.0);
-}
+const vec3 BRAND = vec3(0.9647, 0.6902, 0.1176);
 
-float band(float x, float at, float width) {
-  float d = (x - at) / width;
-  return exp(-d * d);
+// Where the edge of each sheet runs: one long S that sways a little.
+float edge(float x, float i, float wide) {
+  float sway = 0.30 * sin(uTime * 0.17 + i * 1.4);
+  return -0.60 + i * 0.105 + uGold * (1.98 - i * 0.12)
+    + (0.105 - i * 0.03) * sin((x - 0.25 * wide) * (3.3 - i * 0.9) + i * 0.75 + sway);
 }
 
 void main() {
-  vec2 at = (gl_FragCoord.xy - 0.5 * uView) / min(uView.y, uView.x * 1.1);
-  vec2 p = at * 1.55 + vec2(1.3, 0.2);
-  vec2 away = at - uPointer;
-  p -= uPush * 0.9 * exp(-dot(away, away) * 7.0);
+  float unit = min(uView.y, uView.x * 1.1);
+  vec2 at = (gl_FragCoord.xy - 0.5 * uView) / unit;
+  vec2 p = vec2(at.x * 0.9 + at.y * 0.435, at.y * 0.9 - at.x * 0.435);
+  // The light comes from the right and leans a little towards the pointer.
+  float light = smoothstep(-0.7, 0.75, at.x * unit / uView.x * 1.6 - uPointer.x * 0.22);
+  // Red warms first and blue last, the way metal heats up.
+  vec3 lit = pow(vec3(smoothstep(0.0, 0.24, uGold)), vec3(0.9, 1.15, 1.6));
 
-  const vec2 e = vec2(0.012, 0.0);
-  float h = surface(p);
-  vec2 slope = vec2(surface(p + e.xy) - h, surface(p + e.yx) - h) / e.x;
-  vec3 n = normalize(vec3(-slope * 0.62 * (1.0 - uFlat), 1.0));
+  vec3 c = vec3(0.0);
+  float open = 1.0;
+  float shade = 1.0;
+  for (int k = 0; k < 2; k++) {
+    float i = float(k);
+    float here = edge(p.x, i, uView.x / unit);
+    float lean = (edge(p.x + 0.01, i, uView.x / unit) - here) / 0.01;
+    float d = (here - p.y) / sqrt(1.0 + lean * lean);
+    float deep = max(d, 0.0);
 
-  // What the metal reflects: a dark studio with a row of tall, soft lamps.
-  float across = dot(n.xy, normalize(vec2(0.55, 0.84)));
-  float along = dot(n.xy, normalize(vec2(0.84, -0.55)));
-  float lamps = 0.5 + 0.5 * sin(across * 6.2 + along * 1.4 + h * 2.4 + 0.5);
-  float line = pow(lamps, 14.0);
-  float glow = pow(lamps, 3.5);
-  float facing = n.z * n.z;
+    // The sheet rolls over at its edge: bright at once, then a long, even fall.
+    float roll = smoothstep(0.0, 0.012, deep) * exp(-max(deep - 0.012, 0.0) * 24.0) + 0.20 * exp(-pow((deep - 0.17) / 0.07, 2.0));
+    float fall = exp(-deep * 3.6);
+    float back = 1.0 - i * 0.62;
+    vec3 dark = vec3(0.34, 0.205, 0.07) * fall * light * 0.40 * back
+      + vec3(1.0, 0.745, 0.37) * roll * light * light * 0.80 * back;
+    vec3 gold = mix(vec3(0.90, 0.615, 0.10), vec3(0.972, 0.715, 0.18), fall)
+      + vec3(0.03, 0.14, 0.24) * roll * (0.4 + 0.6 * light);
 
-  vec3 dark = vec3(0.004) + vec3(0.17, 0.138, 0.098) * glow * (1.0 - facing * 0.75);
-  dark += mix(vec3(0.95, 0.60, 0.17), vec3(1.0, 0.88, 0.66), line) * line * (0.12 + 0.78 * smoothstep(0.1, 0.8, along + 0.35));
-
-  vec3 gold = mix(vec3(0.44, 0.25, 0.035), vec3(0.88, 0.60, 0.13), smoothstep(0.0, 0.5, lamps));
-  gold = mix(gold, vec3(0.985, 0.80, 0.40), smoothstep(0.45, 0.9, lamps));
-  gold += vec3(0.25, 0.23, 0.2) * line;
-  gold *= 0.86 + 0.14 * facing;
-
-  // The change starts at one side and spreads along the folds.
-  float reach = uGold * 3.2 - 1.1 - (at.x * 0.55 - at.y * 0.35 + h * 0.5);
-  float turned = smoothstep(-0.25, 0.35, reach);
-  vec3 c = mix(dark, gold, turned);
-  c += vec3(1.0, 0.66, 0.2) * band(reach, 0.0, 0.16) * 0.3 * step(0.001, uGold) * (1.0 - uFlat);
-  c = mix(c, vec3(0.9647, 0.6902, 0.1176), smoothstep(0.35, 1.0, uFlat));
-  c += (fract(sin(dot(gl_FragCoord.xy, vec2(12.9898, 78.233))) * 43758.5453) - 0.5) / 200.0 * (1.0 - uFlat);
+    float cover = smoothstep(-0.75, 0.75, d * unit);
+    c += open * cover * mix(dark, gold, lit) * shade;
+    open *= 1.0 - cover;
+    // The front sheet throws a soft shadow on the one behind.
+    shade = 1.0 - (0.95 - 0.45 * lit.r) * exp(-max(-d, 0.0) * 11.0);
+  }
+  c = mix(c, BRAND, smoothstep(0.1, 1.0, uFlat));
+  // A trace of grain, so the long shadows have no steps in them.
+  c += (fract(sin(dot(gl_FragCoord.xy, vec2(12.9898, 78.233))) * 43758.5453) - 0.5) / 190.0 * (1.0 - uFlat);
   color = vec4(c, 1.0);
 }`;
 
@@ -76,7 +74,7 @@ type Parts = {
   section: HTMLElement;
   canvas: HTMLCanvasElement;
   onReady: () => void;
-  /** The surface has become gold, or has gone back to dark metal. */
+  /** The gold has reached the menu, or has sunk below it again. */
   onGold: (gold: boolean) => void;
 };
 
@@ -102,9 +100,8 @@ export const startGold = ({ section, canvas, onReady, onGold }: Parts) => {
   const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const pointer = { x: 0, y: 0 };
   const follow = { x: 0, y: 0 };
-  const push = { x: 0, y: 0 };
-  let [width, height, travel] = [1, 1, 0];
-  let [frame, previous, clock, quality] = [0, 0, 14, 1];
+  let [width, height, travel, menu] = [1, 1, 0, 1];
+  let [frame, previous, clock, quality] = [0, 0, 0, 1];
   let [slow, counted] = [0, 0];
   let isGold = false;
   let stopped = false;
@@ -116,8 +113,10 @@ export const startGold = ({ section, canvas, onReady, onGold }: Parts) => {
     width = canvas.clientWidth;
     height = canvas.clientHeight;
     travel = section.offsetHeight - height;
-    // The folds are soft, so fewer pixels than the screen has look the same.
-    const ratio = Math.min(window.devicePixelRatio || 1, 1.25) * 0.8 * quality;
+    // How far the gold must rise to touch the menu; follows edge() in the drawing.
+    const unit = Math.min(height, width * 1.1);
+    menu = (0.56 + (0.45 * height - 0.2175 * width) / unit) / 1.98;
+    const ratio = Math.min(window.devicePixelRatio || 1, 2) * quality;
     canvas.width = Math.max(1, Math.round(width * ratio));
     canvas.height = Math.max(1, Math.round(height * ratio));
     gl.viewport(0, 0, canvas.width, canvas.height);
@@ -126,14 +125,14 @@ export const startGold = ({ section, canvas, onReady, onGold }: Parts) => {
   const draw = () => {
     const progress = travel > height * 0.5 ? clamp(window.scrollY / travel) : 0;
     const flat = smooth(0.42, 0.74, progress);
+    const risen = smooth(0, 0.5, progress);
     gl.uniform2f(places.uView, canvas.width, canvas.height);
     gl.uniform2f(places.uPointer, follow.x, follow.y);
-    gl.uniform2f(places.uPush, push.x, push.y);
     gl.uniform1f(places.uTime, clock);
-    gl.uniform1f(places.uGold, smooth(0, 0.5, progress));
+    gl.uniform1f(places.uGold, risen);
     gl.uniform1f(places.uFlat, flat);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
-    if (progress > 0.22 !== isGold) {
+    if (risen > menu !== isGold) {
       isGold = !isGold;
       onGold(isGold);
     }
@@ -147,13 +146,8 @@ export const startGold = ({ section, canvas, onReady, onGold }: Parts) => {
     const dt = Math.min(delta, 50) / 1000;
     clock += dt;
     const ease = 1 - Math.exp(-dt * 4);
-    const [dx, dy] = [(pointer.x - follow.x) * ease, (pointer.y - follow.y) * ease];
-    follow.x += dx;
-    follow.y += dy;
-    // The metal is dragged along with the pointer, then settles.
-    const settle = Math.exp(-dt * 1.6);
-    push.x = clamp((push.x + dx * 0.9) * settle, -0.5, 0.5);
-    push.y = clamp((push.y + dy * 0.9) * settle, -0.5, 0.5);
+    follow.x += (pointer.x - follow.x) * ease;
+    follow.y += (pointer.y - follow.y) * ease;
     draw();
     // A slower device gets a slightly softer picture instead of a slower one.
     if (delta < 120) {
@@ -196,7 +190,7 @@ export const startGold = ({ section, canvas, onReady, onGold }: Parts) => {
     if (!gl.getProgramParameter(program, gl.LINK_STATUS)) return;
     gl.useProgram(program);
     places = Object.fromEntries(
-      ['uView', 'uPointer', 'uPush', 'uTime', 'uGold', 'uFlat'].map((name) => [name, gl.getUniformLocation(program, name)]),
+      ['uView', 'uPointer', 'uTime', 'uGold', 'uFlat'].map((name) => [name, gl.getUniformLocation(program, name)]),
     );
     measure();
     draw();

@@ -13,7 +13,7 @@ export const pictures: Record<string, Picture> = {
   'generative-ai': { small: 'hall', alt: 'A grand old library, its walls lined with books from floor to ceiling' },
   'conversational-ai': { small: 'notes', alt: 'A page of writing on a laptop beside an open notebook' },
   'computer-vision': { small: 'board', alt: 'Close view of the chips on a small circuit board' },
-  'machine-learning': { small: 'gold', alt: 'Folds of liquid gold' },
+  'machine-learning': { small: 'leaf', alt: 'Sheets of gold leaf, one over another' },
   robotics: {
     small: 'robonaut-1280',
     full: { file: 'robonaut', credit: 'Robonaut 2. Photo: NASA/Keegan Barber' },
