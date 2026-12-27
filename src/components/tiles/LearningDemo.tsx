@@ -42,7 +42,7 @@ const LearningDemo = () => {
         const y = (height / 2 - ((j + 0.5) / ROWS) * height) / scale;
         const p = state.network.predict(x, y);
         const color = p < 0.5 ? BLUE : GOLD;
-        const strength = Math.pow(Math.abs(p - 0.5) * 2, 0.8) * 0.6;
+        const strength = Math.pow(Math.abs(p - 0.5) * 2, 0.8) * 0.42;
         const o = (j * COLS + i) * 4;
         for (let c = 0; c < 3; c++) image.data[o + c] = DARK[c] + (color[c] - DARK[c]) * strength;
         image.data[o + 3] = 255;
@@ -56,7 +56,7 @@ const LearningDemo = () => {
     context.lineWidth = r * 0.7;
     context.strokeStyle = '#ffffff';
     for (const label of [0, 1]) {
-      context.fillStyle = label ? '#F6B01E' : '#2743E3';
+      context.fillStyle = label ? '#F6B01E' : '#5C7BFF';
       context.beginPath();
       for (const s of state.samples) {
         if (s.label !== label) continue;

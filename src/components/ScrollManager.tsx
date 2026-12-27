@@ -11,6 +11,12 @@ const load = (): Record<string, number> => {
   }
 };
 
+/** True when this visit started with a reload or the back button, not a fresh link. */
+const isReturning = () => {
+  const [entry] = performance.getEntriesByType('navigation') as PerformanceNavigationTiming[];
+  return entry?.type === 'reload' || entry?.type === 'back_forward';
+};
+
 /**
  * New pages open at the top (or at the linked section). Going back or
  * reloading returns to where the visitor was.
@@ -20,7 +26,10 @@ const ScrollManager = () => {
   const type = useNavigationType();
   const positions = useRef<Record<string, number> | null>(null);
   positions.current ??= load();
-  const current = useRef(key);
+  // The first entry of every visit has the same key, so the path is part of the name.
+  const place = `${pathname}${hash}:${key}`;
+  const current = useRef(place);
+  const firstLoad = useRef(true);
 
   useEffect(() => {
     window.history.scrollRestoration = 'manual';
@@ -43,12 +52,14 @@ const ScrollManager = () => {
   }, []);
 
   useLayoutEffect(() => {
-    current.current = key;
-  }, [key]);
+    current.current = place;
+  }, [place]);
 
   useLayoutEffect(() => {
-    const saved = positions.current?.[key];
-    if (type === 'POP' && saved !== undefined) {
+    const saved = positions.current?.[place];
+    const canRestore = type === 'POP' && (!firstLoad.current || isReturning());
+    firstLoad.current = false;
+    if (canRestore && saved !== undefined) {
       window.scrollTo({ top: saved, behavior: 'instant' });
       return;
     }
