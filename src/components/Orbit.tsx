@@ -28,7 +28,7 @@ const Orbit = () => {
           ref={photo}
           className="orbit-robot"
           srcSet="/photos/robot-1200.webp 1200w, /photos/robot-2200.webp 2200w"
-          sizes="(min-aspect-ratio: 4/3) min(162vh, 72vw), 165vw"
+          sizes="(min-aspect-ratio: 4/3) min(152vh, 72vw), 165vw"
           src="/photos/robot-2200.webp"
           alt="A humanoid robot with a gold helmet looking out of the dark"
         />

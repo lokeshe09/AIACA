@@ -45,7 +45,9 @@ void main() {
   float inside = step(0.0, q.x) * step(q.x, 1.0) * step(0.0, q.y) * step(q.y, 0.995);
   vec3 s = shape(q);
   vec3 part = parts(q) * inside;
-  float visor = smoothstep(0.35, 0.65, part.r), body = part.g, head = part.b;
+  float visor = smoothstep(0.35, 0.65, part.r), head = part.b;
+  // The shoulders melt into the dark instead of ending at the photograph's edge.
+  float body = part.g * smoothstep(0.995, 0.88, q.y);
   vec3 photo = texture(uRobot, q).rgb * inside;
 
   vec2 slope = (s.rg * 2.0 - 1.0) + look * vec2(0.12, 0.1) * head;
@@ -73,8 +75,8 @@ void main() {
   window.x += sin(uTime * 0.05) * 0.008;
   vec2 g = mix(mirror, window, open);
   vec3 earth = texture(uEarth, g).rgb * step(0.0, g.y) * uEarthOn;
-  vec3 glass = photo * (0.35 + 0.6 * lit) * bright * (1.0 - open);
-  glass += earth * mix(0.95, 1.0, open) * seen;
+  vec3 glass = photo * (0.1 + 0.26 * lit) * bright * (1.0 - open);
+  glass += earth * mix(1.1, 1.0, open) * seen;
   glass += vec3(1.0, 0.9, 0.7) * shine * 0.28 * bright * (1.0 - open);
 
   // A little haze behind the robot, so the dark has depth.

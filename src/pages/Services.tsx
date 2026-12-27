@@ -2,15 +2,9 @@ import { Link } from 'react-router-dom';
 import CallToAction from '../components/CallToAction';
 import Photo from '../components/Photo';
 import { services } from '../data/content';
+import { pictures } from '../data/pictures';
 import Rise from '../components/Rise';
 import { usePageMeta } from '../lib/usePageMeta';
-
-const photos: Record<string, { file: string; alt: string; credit: string; focus: string }> = {
-  'machine-learning': { file: 'delhi', alt: 'Delhi at night from directly above', credit: 'Delhi at night. Photo: NASA/Don Pettit', focus: '50% 50%' },
-  robotics: { file: 'robonaut', alt: 'The gold visor of a humanoid robot', credit: 'Robonaut 2. Photo: NASA/Keegan Barber', focus: '64% 30%' },
-  'ai-infrastructure': { file: 'sierra', alt: 'An aisle between rows of supercomputer cabinets', credit: 'Sierra supercomputer. Photo: US Department of Energy', focus: '50% 55%' },
-  'ai-security': { file: 'discover', alt: 'Supercomputer racks glowing blue', credit: 'Discover supercomputer. Photo: NASA/Bill Hrybyk', focus: '50% 45%' },
-};
 
 const Services = () => {
   usePageMeta(
@@ -30,17 +24,26 @@ const Services = () => {
       </section>
 
       {services.map((service) => {
-        const photo = photos[service.slug];
+        const { small, full, alt, focus } = pictures[service.slug];
         return (
           <section key={service.slug} id={service.slug} data-tone="light" className="tone above service">
-            {photo && (
+            {full && (
               <figure className="service-photo">
-                <Photo name={photo.file} alt={photo.alt} focus={photo.focus} sizes="max(100vw, 150vh)" />
-                <figcaption className="scene-credit">{photo.credit}</figcaption>
+                <Photo name={full.file} alt={alt} focus={focus} sizes="max(100vw, 150vh)" />
+                <figcaption className="scene-credit">{full.credit}</figcaption>
               </figure>
             )}
             <div className="wrap service-text">
-              <h2 className="display-l">{service.title}</h2>
+              <div>
+                <h2 className="display-l">
+                  <Rise>{service.title}</Rise>
+                </h2>
+                {!full && (
+                  <div className="service-picture">
+                    <img src={`/photos/${small}.webp`} width={960} height={640} loading="lazy" decoding="async" alt={alt} />
+                  </div>
+                )}
+              </div>
               <div>
                 <p className="lead">{service.description}</p>
                 <ul className="features">

@@ -366,10 +366,11 @@
 
   @media (min-aspect-ratio: 4/3) {
     .orbit-robot {
-      --w: min(162svh, 72vw);
+      --w: min(152svh, 72vw);
       left: auto;
       right: 0;
-      top: calc((100svh - var(--w) * 0.6423) * 0.62);
+      /* The top of the head clears the menu bar. */
+      top: max(4.9rem - var(--w) * 0.042, (100svh - var(--w) * 0.6423) * 0.62);
     }
     .orbit-title {
       inset: 0;
@@ -414,6 +415,26 @@
   .reel-panel {
     padding: 4rem 1.25rem;
   }
+  .reel-service {
+    display: grid;
+    gap: 1.5rem;
+  }
+  .reel-picture {
+    height: 34svh;
+    overflow: hidden;
+    border-radius: 1.25rem;
+  }
+  .reel-picture img {
+    width: 100%;
+    max-width: none;
+    height: 100%;
+    object-fit: cover;
+  }
+  .service-picture {
+    margin-top: 2rem;
+    overflow: hidden;
+    border-radius: 1.25rem;
+  }
 
   .help {
     margin-top: 3rem;
@@ -428,7 +449,7 @@
   .service-photo {
     position: relative;
     height: 62svh;
-    background: #000000;
+    overflow: clip;
   }
   .service-photo img {
     width: 100%;
@@ -1185,6 +1206,11 @@
     transform: translateX(calc(100vw - 100%));
   }
 }
+@keyframes lag {
+  from {
+    transform: translateX(-23%);
+  }
+}
 @keyframes fill {
   from {
     transform: scaleX(0);
@@ -1258,6 +1284,9 @@
     .fly .scene-photo img,
     .reel-track,
     .reel-progress,
+    .reel-picture img,
+    .service-photo img,
+    .service-picture,
     .split-media > img,
     .finale .photo {
       animation-duration: 1ms;
@@ -1324,6 +1353,25 @@
     .reel-panel {
       width: min(84vw, 58rem);
       padding: 4.5rem 1.25rem 2rem;
+    }
+    .reel-service {
+      align-content: center;
+    }
+    /* The photographs lag behind their frames, like a view from a train. */
+    .reel-picture img {
+      width: 130%;
+      animation-name: lag;
+      animation-timeline: --reel;
+      animation-range: contain 0% contain 100%;
+    }
+    .service {
+      view-timeline-name: --service;
+    }
+    .service-photo img,
+    .service-picture {
+      animation-name: open;
+      animation-timeline: --service;
+      animation-range: entry 5% entry 100%;
     }
     .reel-progress {
       position: absolute;
@@ -1404,6 +1452,15 @@
       }
       .reel-intro {
         width: min(88vw, 76rem);
+      }
+      .reel-service {
+        grid-template-columns: 1.15fr 1fr;
+        gap: 3rem;
+        align-items: center;
+        width: min(82vw, 86rem);
+      }
+      .reel-picture {
+        height: 66svh;
       }
       .read {
         --unread: #cfcfcf;
