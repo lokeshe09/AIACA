@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { company } from '../data/content';
+import { afterPaint } from '../lib/afterPaint';
 import { startGold } from '../lib/gold';
 
 /** The opening: dark liquid metal that scrolling turns into gold. */
@@ -13,12 +14,20 @@ const Orbit = () => {
   useEffect(() => {
     const [box, surface] = [section.current, canvas.current];
     if (!box || !surface) return;
-    return startGold({
-      section: box,
-      canvas: surface,
-      onReady: () => setLive(true),
-      onGold: setGold,
+    // Preparing the metal is heavy work, so the words come first.
+    let stop: (() => void) | undefined;
+    const cancel = afterPaint(() => {
+      stop = startGold({
+        section: box,
+        canvas: surface,
+        onReady: () => setLive(true),
+        onGold: setGold,
+      });
     });
+    return () => {
+      cancel();
+      stop?.();
+    };
   }, []);
 
   return (

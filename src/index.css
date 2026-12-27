@@ -2,11 +2,33 @@
 @tailwind components;
 @tailwind utilities;
 
-/* Arial adjusted to the width of Mona Sans, so text does not jump when the font arrives. */
+/*
+ * Arial, adjusted to the width Mona Sans has at each weight we use, so text
+ * keeps its place when the real font arrives.
+ */
 @font-face {
   font-family: 'Mona Fallback';
   src: local('Arial');
-  size-adjust: 104%;
+  font-weight: 400 500;
+  size-adjust: 103.5%;
+}
+@font-face {
+  font-family: 'Mona Fallback';
+  src: local('Arial Bold'), local('Arial-BoldMT');
+  font-weight: 501 549;
+  size-adjust: 109.5%;
+}
+@font-face {
+  font-family: 'Mona Fallback';
+  src: local('Arial Bold'), local('Arial-BoldMT');
+  font-weight: 550 590;
+  size-adjust: 103%;
+}
+@font-face {
+  font-family: 'Mona Fallback';
+  src: local('Arial Bold'), local('Arial-BoldMT');
+  font-weight: 591 700;
+  size-adjust: 99.5%;
 }
 
 @layer base {
