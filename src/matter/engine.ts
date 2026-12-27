@@ -1,4 +1,4 @@
-import { effects, grains, kinds, palettes } from './palettes';
+import { effects, grains, kinds, palettes, reaches } from './palettes';
 import { fragmentShader, vertexShader } from './shaders';
 import { STACK_PITCH, STACK_YAW, STRIDE, buildRandom, buildShape, signals, type ShapeId } from './shapes';
 import { stage, type Stop } from './stage';
@@ -15,7 +15,17 @@ const MENU_HEIGHT = 72;
 /** Room for text beside the shape. The same condition is used in index.css. */
 const SIDE_BY_SIDE = '(min-width: 900px), (min-width: 560px) and (max-height: 540px)';
 
-type Measured = { stop: Stop; centre: number; middle: number; width: number; height: number; hold: number };
+/** The free space next to the words, from the top of the section. */
+type Room = { from: number; to: number; frame: number; open: boolean };
+type Measured = {
+  stop: Stop;
+  centre: number;
+  middle: number;
+  width: number;
+  height: number;
+  hold: number;
+  room: Room | null;
+};
 type Target = {
   a: ShapeId;
   b: ShapeId;
@@ -49,7 +59,7 @@ const ease = (from: number, to: number, v: number) => {
 const rgb = (hex: string) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255);
 const paletteData = (id: ShapeId) => {
   const colors = palettes[id];
-  return new Float32Array(Array.from({ length: 6 }, (_, i) => rgb(colors[Math.min(i, colors.length - 1)])).flat());
+  return new Float32Array(Array.from({ length: 9 }, (_, i) => rgb(colors[Math.min(i, colors.length - 1)])).flat());
 };
 
 const UNIFORMS = [
@@ -65,8 +75,34 @@ type Gpu = {
   buffers: Map<ShapeId, WebGLBuffer>;
 };
 
+/** Distance from the top of the page, without the effect of transforms. */
+const pageTop = (el: HTMLElement) => {
+  let top = 0;
+  for (let node: HTMLElement | null = el; node; node = node.offsetParent as HTMLElement | null) top += node.offsetTop;
+  return top;
+};
+
+/**
+ * On narrow screens the shape sits above or below the words. This finds which,
+ * and how much space is left, so shapes never end up behind the text.
+ */
+const findRoom = (el: HTMLElement): Room | null => {
+  const words = (el.querySelector('[data-words]') ?? el.closest('section')?.querySelector('[data-words]')) as HTMLElement | null;
+  const frame = words?.parentElement;
+  const [first, last] = [words?.firstElementChild, words?.lastElementChild];
+  if (!frame || !(first instanceof HTMLElement) || !(last instanceof HTMLElement)) return null;
+  const start = pageTop(frame);
+  const top = pageTop(first) - start;
+  const bottom = pageTop(last) - start + last.offsetHeight;
+  const height = frame.offsetHeight;
+  const pinned = frame === el ? 0 : height;
+  return height - bottom > top - MENU_HEIGHT
+    ? { from: bottom + 14, to: height, frame: pinned, open: true }
+    : { from: MENU_HEIGHT + 18, to: top - 14, frame: pinned, open: false };
+};
+
 /** Starts drawing. Returns a function that stops it, or null without WebGL2. */
-export const startEngine = (canvas: HTMLCanvasElement): (() => void) | null => {
+export const startEngine = (canvas: HTMLCanvasElement, onFail: () => void): (() => void) | null => {
   const context = canvas.getContext('webgl2', {
     alpha: true,
     antialias: false, // grains soften their own edges, which is far cheaper
@@ -85,31 +121,39 @@ export const startEngine = (canvas: HTMLCanvasElement): (() => void) | null => {
 
   /* ------------------------------- GPU setup ------------------------------ */
 
-  const compile = (type: number, source: string) => {
-    const shader = gl.createShader(type);
-    if (!shader) return null;
-    gl.shaderSource(shader, source);
-    gl.compileShader(shader);
-    if (!gl.getShaderParameter(shader, gl.COMPILE_STATUS) && !gl.isContextLost()) {
-      console.error(gl.getShaderInfoLog(shader));
-      return null;
-    }
-    return shader;
-  };
-
   const shapeData = new Map<ShapeId, ArrayBuffer>();
   const randomData = buildRandom(count);
 
-  const createGpu = (): Gpu | null => {
-    const vertex = compile(gl.VERTEX_SHADER, vertexShader);
-    const fragment = compile(gl.FRAGMENT_SHADER, fragmentShader);
+  // Compiling takes a while. Asking for the result straight away would freeze
+  // the page, so the browser works on it in the background while we wait.
+  let parallel: KHR_parallel_shader_compile | null = null;
+  const compile = (): WebGLProgram | null => {
+    parallel = gl.getExtension('KHR_parallel_shader_compile');
     const program = gl.createProgram();
-    if (!vertex || !fragment || !program) return null;
-    gl.attachShader(program, vertex);
-    gl.attachShader(program, fragment);
+    if (!program) return null;
+    const sources = [
+      [gl.VERTEX_SHADER, vertexShader],
+      [gl.FRAGMENT_SHADER, fragmentShader],
+    ] as const;
+    for (const [type, source] of sources) {
+      const shader = gl.createShader(type);
+      if (!shader) return null;
+      gl.shaderSource(shader, source);
+      gl.compileShader(shader);
+      gl.attachShader(program, shader);
+    }
     gl.linkProgram(program);
+    return program;
+  };
+  const compiled = (program: WebGLProgram) =>
+    !parallel || Boolean(gl.getProgramParameter(program, parallel.COMPLETION_STATUS_KHR));
+
+  const createGpu = (program: WebGLProgram): Gpu | null => {
     if (!gl.getProgramParameter(program, gl.LINK_STATUS)) {
-      if (!gl.isContextLost()) console.error(gl.getProgramInfoLog(program));
+      if (!gl.isContextLost()) {
+        const logs = (gl.getAttachedShaders(program) ?? []).map((shader) => gl.getShaderInfoLog(shader));
+        console.error(gl.getProgramInfoLog(program), ...logs);
+      }
       return null;
     }
     gl.useProgram(program);
@@ -142,8 +186,9 @@ export const startEngine = (canvas: HTMLCanvasElement): (() => void) | null => {
     return { uniforms, random, buffers: new Map() };
   };
 
-  let gpu = createGpu();
-  if (!gpu) return null;
+  let gpu: Gpu | null = null;
+  let pending = compile();
+  if (!pending) return null;
 
   const upload = (id: ShapeId, data: ArrayBuffer) => {
     if (!gpu) return;
@@ -212,13 +257,15 @@ export const startEngine = (canvas: HTMLCanvasElement): (() => void) | null => {
     measured = [...stage.stops.values()]
       .map((stop) => {
         const rect = stop.el.getBoundingClientRect();
+        const room = narrow && stop.config.fit === 'view' ? findRoom(stop.el) : null;
         return {
           stop,
           centre: rect.top + scroll + rect.height / 2,
           middle: rect.left + rect.width / 2,
           width: rect.width,
           height: rect.height,
-          hold: stop.config.fit === 'view' ? Math.max(0, (rect.height - viewHeight) / 2) : 0,
+          hold: stop.config.fit === 'view' && room?.frame !== 0 ? Math.max(0, (rect.height - viewHeight) / 2) : 0,
+          room,
         };
       })
       .sort((a, b) => a.centre - b.centre);
@@ -236,6 +283,16 @@ export const startEngine = (canvas: HTMLCanvasElement): (() => void) | null => {
       return { x: m.middle - viewWidth / 2, y: 0, radius: spot.size * Math.min(m.width, m.height) };
     }
     const span = narrow ? Math.min(viewWidth, viewHeight * 0.62) : Math.min(viewHeight, viewWidth * 0.62);
+    if (m.room) {
+      const { from, to, frame, open } = m.room;
+      const [up, down] = reaches[config.shape];
+      const free = Math.max(120, to - from);
+      // With nothing underneath, a shape may run off the bottom a little.
+      const size = Math.min(spot.size * span, (free * (open ? 1.16 : 1)) / (up + down));
+      const slack = Math.max(0, free - size * (up + down));
+      const centre = from + slack / 2 + size * up;
+      return { x: spot.x * viewWidth, y: (frame ? viewHeight : m.height) / 2 - centre, radius: size };
+    }
     if (!narrow && viewHeight <= 540) {
       // Hardly any height: shapes that sit above their text move beside it.
       const centred = Math.abs(spot.x) < 0.1;
@@ -550,7 +607,21 @@ export const startEngine = (canvas: HTMLCanvasElement): (() => void) | null => {
 
   const tick = (now: number) => {
     frame = 0;
-    if (!gpu) return;
+    if (!gpu) {
+      if (dirty) measure(); // shapes are being built in the meantime
+      if (!pending) return;
+      if (!compiled(pending)) {
+        wake();
+        return;
+      }
+      gpu = createGpu(pending);
+      pending = null;
+      if (!gpu) {
+        if (!gl.isContextLost()) onFail();
+        return;
+      }
+      shapeData.forEach((data, id) => upload(id, data));
+    }
     const delta = previous ? now - previous : 16;
     previous = now;
     const dt = Math.min(delta, 50) / 1000;
@@ -656,15 +727,14 @@ export const startEngine = (canvas: HTMLCanvasElement): (() => void) | null => {
   };
   const onLost = (event: Event) => {
     event.preventDefault();
-    gpu = null;
+    gpu = pending = null;
     if (frame) cancelAnimationFrame(frame);
     frame = 0;
     show(false);
   };
   const onRestored = () => {
-    gpu = createGpu();
+    pending = compile();
     boundA = boundB = null;
-    shapeData.forEach((data, id) => upload(id, data));
     canvas.width = canvas.height = 1;
     resize();
     wake();
@@ -708,6 +778,6 @@ export const startEngine = (canvas: HTMLCanvasElement): (() => void) | null => {
     worker?.terminate();
     gpu?.buffers.forEach((buffer) => gl.deleteBuffer(buffer));
     gl.deleteBuffer(gpu?.random ?? null);
-    gpu = null;
+    gpu = pending = null;
   };
 };

@@ -18,8 +18,9 @@ const isReturning = () => {
 };
 
 /**
- * New pages open at the top (or at the linked section). Going back or
- * reloading returns to where the visitor was.
+ * New pages open at the top (or at the linked section), and so does a link to
+ * the page you are already on. Going back or reloading returns to where the
+ * visitor was.
  */
 const ScrollManager = () => {
   const { pathname, hash, key } = useLocation();
@@ -56,6 +57,11 @@ const ScrollManager = () => {
   }, [place]);
 
   useLayoutEffect(() => {
+    // A changed ?query on the same page is not a new visit, so nothing moves.
+    if (type === 'REPLACE' && !firstLoad.current) {
+      if (positions.current) positions.current[place] = window.scrollY;
+      return;
+    }
     const saved = positions.current?.[place];
     const canRestore = type === 'POP' && (!firstLoad.current || isReturning());
     firstLoad.current = false;
@@ -66,9 +72,7 @@ const ScrollManager = () => {
     const section = hash ? document.getElementById(decodeURIComponent(hash.slice(1))) : null;
     if (section) section.scrollIntoView({ behavior: 'instant', block: 'start' });
     else window.scrollTo({ top: 0, behavior: 'instant' });
-    // Only the page or section matters here; ?query changes keep the position.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [pathname, hash]);
+  }, [place, hash, type]);
 
   return null;
 };

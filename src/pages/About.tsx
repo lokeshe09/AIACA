@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom';
 import MatterStop from '../matter/MatterStop';
 import CallToAction from '../components/CallToAction';
+import FourColours from '../components/FourColours';
 import { mission, vision } from '../data/content';
 import { usePageMeta } from '../lib/usePageMeta';
 
@@ -20,7 +21,7 @@ const About = () => {
         narrow={{ x: 0, y: -0.25, size: 0.38 }}
         className="hero"
       >
-        <div className="wrap hero-text">
+        <div data-words className="wrap hero-text">
           <h1 className="display-xl max-w-[6.6em]">Made in Hyderabad, built for everywhere.</h1>
           <p className="lead soft mt-6 max-w-[27rem] wide:mt-8">
             The Charminar has stood in the middle of our city since 1591. We like building things that last, too.
@@ -49,6 +50,8 @@ const About = () => {
         </div>
       </section>
 
+      <FourColours group="craft" />
+
       <section data-tone="dark" className="tone above py-28 wide:py-52">
         <div className="wrap">
           <p className="read read-light display-l max-w-[19em]">
@@ -71,7 +74,7 @@ const About = () => {
         </div>
       </section>
 
-      <CallToAction />
+      <CallToAction group="craft" />
     </>
   );
 };

@@ -40,7 +40,7 @@ const Opening = () => {
   return (
     <section className="opening tone" data-tone={act === 0 ? 'light' : 'dark'}>
       <div className="opening-stage">
-        <div className="wrap">
+        <div data-words className="wrap">
           <h1 className="display-hero">
             {company.tagline.map((line, i) => (
               <span key={line} className={`opening-line ${act === 0 || act === i ? 'is-lit' : ''}`}>

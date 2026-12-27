@@ -37,7 +37,8 @@ const stages: { tone: Tone; shape: ShapeId; title: string; text: string; size: n
 ];
 
 /** How we work, told in the four colours of the alchemists. */
-const FourColours = () => (
+/** `group` ties these four to the section that follows, so the gem can turn into gold. */
+const FourColours = ({ group }: { group: string }) => (
   <section aria-labelledby="four-colours">
     <div data-tone="light" className="tone above py-24 wide:py-44">
       <div className="wrap">
@@ -56,14 +57,14 @@ const FourColours = () => (
           <MatterStop
             as="div"
             shape={stage.shape}
-            group="home"
+            group={group}
             tone={stage.tone}
             wide={{ x: 0.235, y: 0, size: stage.size }}
             narrow={{ x: 0, y: 0.18, size: stage.small }}
             className="panel panel-left"
           >
             <div className="panel-inner">
-              <div className="wrap panel-text">
+              <div data-words className="wrap panel-text">
                 <h3 className="display-xl">{stage.title}</h3>
                 <div className="panel-body">
                   <p className="lead soft">{stage.text}</p>

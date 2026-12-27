@@ -30,7 +30,9 @@ export type ShapeId =
   | 'layers'
   | 'gem'
   | 'stack'
-  | 'charminar';
+  | 'charminar'
+  | 'flower'
+  | 'arm';
 
 export const STRIDE = 16;
 
@@ -767,17 +769,19 @@ const layers = (): Sampler => {
 /** Six slabs, one per service. The renderer slides the active one forward. */
 export const STACK_YAW = 0.7;
 export const STACK_PITCH = 0.5;
+/** One slab per service. */
+const STACK_LAYERS = 9;
 const stack = (): Sampler => {
   const pose = createPose(STACK_YAW, STACK_PITCH);
-  const [half, thick, radius] = [0.72, 0.075, 0.2];
+  const [half, thick, radius] = [0.72, 0.05, 0.2];
   const inside = (x: number, z: number) => {
     const qx = Math.max(Math.abs(x) - half + radius, 0);
     const qz = Math.max(Math.abs(z) - half + radius, 0);
     return qx * qx + qz * qz <= radius * radius;
   };
   return (rnd) => {
-    const layer = Math.floor(rnd() * 6);
-    const y0 = 0.8 - layer * 0.32;
+    const layer = Math.floor(rnd() * STACK_LAYERS);
+    const y0 = 0.86 - (layer * 1.72) / (STACK_LAYERS - 1);
     if (rnd() < 0.7) {
       let x = 0;
       let z = 0;
@@ -900,6 +904,151 @@ const charminar = (): Sampler => {
   };
 };
 
+/* ---------------------------------- Flower --------------------------------- */
+/** A dahlia: petals placed at the golden angle, upright inside and open outside. */
+const flower = (): Sampler => {
+  const pose = createPose(-0.32, 0.5, 0.1);
+  const petals = 96;
+  const golden = Math.PI * (3 - Math.sqrt(5));
+  const total = Array.from({ length: petals }, (_, i) => 0.25 + i / petals).reduce((a, b) => a + b);
+
+  return (rnd) => {
+    // Outer petals are larger, so they receive more grains.
+    let pick = rnd() * total;
+    let i = 0;
+    while (i < petals - 1 && pick > 0.25 + i / petals) pick -= 0.25 + i++ / petals;
+    const age = i / (petals - 1);
+    const turn = i * golden;
+    const out: Vec3 = [Math.cos(turn), Math.sin(turn), 0];
+    const side: Vec3 = [-Math.sin(turn), Math.cos(turn), 0];
+
+    const u = Math.pow(rnd(), 0.72);
+    const v = rnd() * 2 - 1;
+    const length = 0.26 + 0.62 * Math.pow(age, 0.72);
+    const width = (0.075 + 0.105 * age) * Math.pow(Math.sin(Math.PI * Math.pow(u, 0.72) * 0.985), 0.62);
+    const start = 0.12 + 1.42 * Math.pow(age, 0.85);
+    const bend = 0.34 - 0.62 * age;
+    const lean = start + bend * u;
+    const middle = start + bend * u * 0.5;
+
+    const up: Vec3 = [-Math.cos(lean) * out[0], -Math.cos(lean) * out[1], Math.sin(lean)];
+    const cup = v * v * width * 0.95;
+    const along = length * u;
+    const root = 0.03 + 0.1 * age;
+    const p = [0, 1, 2].map(
+      (k) =>
+        out[k] * (root + along * Math.sin(middle)) + (k === 2 ? along * Math.cos(middle) : 0) + side[k] * v * width + up[k] * cup,
+    ) as Vec3;
+    p[2] += -0.12 - 0.16 * age;
+    const n = normalize([0, 1, 2].map((k) => up[k] - side[k] * v * 1.5) as Vec3);
+    const tone = age < 0.14 ? 2 : u > 0.86 ? 3 : age < 0.5 ? 1 : 0;
+    return { p: pose(p), n: pose(n), tone };
+  };
+};
+
+/* ------------------------------------ Arm ---------------------------------- */
+/**
+ * A robot arm holding a ball of gold. The renderer bends its joints, so grains
+ * also carry the number of the part they belong to: tone + 16 * part.
+ */
+export const ARM = {
+  shoulder: [-0.42, -0.36, 0] as Vec3,
+  elbow: [-0.62, 0.6, 0] as Vec3,
+  wrist: [0.42, 0.74, 0] as Vec3,
+  yaw: -0.52,
+  pitch: 0.2,
+};
+const arm = (): Sampler => {
+  type Part = { area: number; at: (rnd: Random) => Grain };
+  const parts: Part[] = [];
+  const mix3 = (a: Vec3, b: Vec3, t: number) => a.map((v, k) => v + (b[k] - v) * t) as Vec3;
+  const frame = (axis: Vec3): [Vec3, Vec3] => {
+    const helper: Vec3 = Math.abs(axis[2]) > 0.9 ? [1, 0, 0] : [0, 0, 1];
+    const s = normalize([
+      axis[1] * helper[2] - axis[2] * helper[1],
+      axis[2] * helper[0] - axis[0] * helper[2],
+      axis[0] * helper[1] - axis[1] * helper[0],
+    ]);
+    return [s, [axis[1] * s[2] - axis[2] * s[1], axis[2] * s[0] - axis[0] * s[2], axis[0] * s[1] - axis[1] * s[0]]];
+  };
+  /** A tapered tube with closed ends. */
+  const tube = (a: Vec3, b: Vec3, ra: number, rb: number, part: number, tone: number, cap = tone) => {
+    const length = Math.hypot(b[0] - a[0], b[1] - a[1], b[2] - a[2]);
+    const axis = normalize(b.map((v, k) => v - a[k]) as Vec3);
+    const [s, t] = frame(axis);
+    const wall = Math.PI * (ra + rb) * length;
+    const [endA, endB] = [Math.PI * ra * ra, Math.PI * rb * rb];
+    parts.push({
+      area: wall + endA + endB,
+      at: (rnd) => {
+        const angle = rnd() * TAU;
+        const dir = s.map((v, k) => v * Math.cos(angle) + t[k] * Math.sin(angle)) as Vec3;
+        const pick = rnd() * (wall + endA + endB);
+        if (pick < wall) {
+          const h = rnd();
+          const c = mix3(a, b, h);
+          const r = ra + (rb - ra) * h;
+          return { p: c.map((v, k) => v + dir[k] * r) as Vec3, n: dir, tone: tone + 16 * part };
+        }
+        const atB = pick > wall + endA;
+        const r = Math.sqrt(rnd()) * (atB ? rb : ra);
+        return {
+          p: (atB ? b : a).map((v, k) => v + dir[k] * r) as Vec3,
+          n: axis.map((v) => (atB ? v : -v)) as Vec3,
+          tone: (r > (atB ? rb : ra) * 0.62 ? tone : cap) + 16 * part,
+        };
+      },
+    });
+  };
+  const ball = (c: Vec3, r: number, part: number, tone: number) =>
+    parts.push({
+      area: 4 * Math.PI * r * r,
+      at: (rnd) => {
+        const n = onSphere(rnd);
+        return { p: c.map((v, k) => v + n[k] * r) as Vec3, n, tone: tone + 16 * part };
+      },
+    });
+  const joint = (c: Vec3, r: number, half: number, part: number) =>
+    tube([c[0], c[1], c[2] - half], [c[0], c[1], c[2] + half], r, r, part, 1, 2);
+
+  const { shoulder: S, elbow: E, wrist: W } = ARM;
+  const x0 = S[0];
+  tube([x0, -1, 0], [x0, -0.9, 0], 0.46, 0.44, 0, 1);
+  for (let i = 0; i < 8; i++) {
+    const a = (i / 8) * TAU;
+    const [bx, bz] = [x0 + Math.cos(a) * 0.38, Math.sin(a) * 0.38];
+    tube([bx, -0.9, bz], [bx, -0.865, bz], 0.03, 0.03, 0, 2);
+  }
+  tube([x0, -0.9, 0], [x0, -0.56, 0], 0.33, 0.25, 1, 0);
+  tube([x0, -0.74, 0], [x0, -0.68, 0], 0.305, 0.295, 1, 2);
+  joint(S, 0.23, 0.24, 1);
+  tube(mix3(S, E, 0.08), mix3(S, E, 0.95), 0.165, 0.12, 2, 0);
+  tube(mix3(S, E, 0.46), mix3(S, E, 0.52), 0.148, 0.145, 2, 2);
+  joint(E, 0.18, 0.19, 2);
+  tube(mix3(E, W, 0.06), mix3(E, W, 0.96), 0.13, 0.082, 3, 0);
+  tube(mix3(E, W, 0.6), mix3(E, W, 0.65), 0.108, 0.105, 3, 2);
+  joint(W, 0.115, 0.13, 3);
+  const d = normalize([0.3, -0.95, 0]);
+  const q: Vec3 = [-d[1], d[0], 0];
+  const hand = (down: number, across: number): Vec3 => [W[0] + d[0] * down + q[0] * across, W[1] + d[1] * down + q[1] * across, 0];
+  tube(hand(0.06, 0), hand(0.24, 0), 0.075, 0.075, 4, 0);
+  tube(hand(0.24, 0), hand(0.3, 0), 0.15, 0.15, 4, 1);
+  for (const s of [-1, 1]) {
+    tube(hand(0.29, s * 0.1), hand(0.44, s * 0.2), 0.04, 0.038, 4, 1);
+    ball(hand(0.44, s * 0.2), 0.044, 4, 2);
+    tube(hand(0.44, s * 0.2), hand(0.68, s * 0.135), 0.038, 0.03, 4, 1);
+  }
+  ball(hand(0.56, 0), 0.128, 4, 2);
+
+  const total = parts.reduce((sum, part) => sum + part.area, 0);
+  return (rnd) => {
+    let pick = rnd() * total;
+    let i = 0;
+    while (i < parts.length - 1 && pick > parts[i].area) pick -= parts[i++].area;
+    return parts[i].at(rnd);
+  };
+};
+
 /* ---------------------------------- Output --------------------------------- */
 
 const samplers: Record<ShapeId, () => Sampler> = {
@@ -921,6 +1070,8 @@ const samplers: Record<ShapeId, () => Sampler> = {
   gem,
   stack,
   charminar,
+  flower,
+  arm,
 };
 
 /** Signals run along the grains of one tone, starting from a point. */

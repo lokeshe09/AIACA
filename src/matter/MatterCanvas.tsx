@@ -9,11 +9,12 @@ const MatterCanvas = () => {
     let cancelled = false;
     const fallback = () => document.documentElement.classList.add('no-matter');
 
-    // Loaded after the first paint, so text and buttons are ready first.
-    import('./engine')
-      .then(({ startEngine }) => {
+    // Text and buttons are painted first; the graphics start right after.
+    const painted = new Promise<void>((resolve) => requestAnimationFrame(() => setTimeout(resolve, 0)));
+    Promise.all([import('./engine'), painted])
+      .then(([{ startEngine }]) => {
         if (cancelled || !ref.current) return;
-        stop = startEngine(ref.current);
+        stop = startEngine(ref.current, fallback);
         if (!stop) fallback();
       })
       .catch(fallback);

@@ -12,7 +12,7 @@ const CallToAction = ({ group = 'close' }: { group?: string }) => (
     narrow={{ x: 0, y: 0.2, size: 0.38 }}
     className="closing"
   >
-    <div className="wrap above">
+    <div data-words className="wrap above">
       <h2 className="display-xl max-w-[6.5em]">Bring us the raw idea.</h2>
       <p className="lead soft mt-6 max-w-[27rem] wide:mt-8">
         Tell us what you want to build. We’ll work out what it takes, and tell you honestly if it doesn’t need AI.

@@ -14,7 +14,7 @@ const NotFound = () => {
       narrow={{ x: 0, y: -0.24, size: 0.42 }}
       className="hero"
     >
-      <div className="wrap hero-text">
+      <div data-words className="wrap hero-text">
         <h1 className="display-xl max-w-[6em]">We’ve looked everywhere.</h1>
         <p className="lead soft mt-6 max-w-[25rem]">
           There’s no page at this address. It may have moved, or the link may have a typo.

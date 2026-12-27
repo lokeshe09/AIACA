@@ -21,11 +21,11 @@ uniform mat3 uTurn;
 uniform vec3 uSpinAxis;
 uniform vec2 uPointer;
 uniform float uPush;
-uniform vec3 uPaletteA[6];
-uniform vec3 uPaletteB[6];
+uniform vec3 uPaletteA[9];
+uniform vec3 uPaletteB[9];
 uniform vec4 uFxA;
 uniform vec4 uFxB;
-uniform vec2 uKind;      // special behaviour of A and B: 1 = service stack, 2 = iris
+uniform vec2 uKind;      // special behaviour of A and B: 1 = service stack, 2 = iris, 3 = robot arm
 uniform float uFocus;    // active slab, below zero for none
 uniform vec3 uSlide;     // direction a slab slides in
 uniform mat3 uLook;      // where the iris is looking
@@ -63,8 +63,28 @@ float slab(float tone) {
 
 const float PUPIL = 0.34;
 
-void place(inout vec3 p, inout vec3 n, float tone, vec4 fx, float kind) {
-  if (kind > 1.5) {
+// The joints of the robot arm, in the same place as in shapes.ts.
+const vec3 SHOULDER = vec3(-0.42, -0.36, 0.0);
+const vec3 ELBOW = vec3(-0.62, 0.6, 0.0);
+const vec3 WRIST = vec3(0.42, 0.74, 0.0);
+
+void bend(inout vec3 p, inout vec3 n, vec3 joint, vec3 axis, float angle) {
+  p = joint + spin(p - joint, axis, angle);
+  n = spin(n, axis, angle);
+}
+
+void place(inout vec3 p, inout vec3 n, float tone, float part, vec4 fx, float kind) {
+  if (kind > 2.5) {
+    // Each joint carries everything further along the arm.
+    const vec3 Z = vec3(0.0, 0.0, 1.0);
+    if (part > 3.5) bend(p, n, WRIST, Z, 0.26 * sin(uTime * 1.1 + 0.6) + 0.1);
+    if (part > 2.5) bend(p, n, ELBOW, Z, 0.17 * sin(uTime * 0.8 + 1.9) - 0.05);
+    if (part > 1.5) bend(p, n, SHOULDER, Z, 0.12 * sin(uTime * 0.6));
+    if (part > 0.5) bend(p, n, SHOULDER, vec3(0.0, 1.0, 0.0), 0.34 * sin(uTime * 0.45 + 0.8));
+    bend(p, n, vec3(0.0), vec3(0.0, 1.0, 0.0), -0.52);
+    bend(p, n, vec3(0.0), vec3(1.0, 0.0, 0.0), 0.2);
+    p.y += 0.06;
+  } else if (kind > 1.5) {
     // The pupil opens and closes, and the fibres stretch to follow it.
     float r = length(p.xy);
     float open = PUPIL + uPupil;
@@ -103,19 +123,22 @@ vec3 shade(vec3 base, vec3 n, vec4 fx, float kind, float tone) {
     m += vec3(1.0, 0.95, 0.82) * pow(max(dot(n, normalize(LIGHT + vec3(0.0, 0.0, 1.0))), 0.0), 26.0) * 0.85;
     c = mix(c, m, fx.w);
   }
-  if (kind > 1.5 && tone > 4.5) return vec3(1.0);
+  if (kind > 1.5 && kind < 2.5 && tone > 4.5) return vec3(1.0);
   float rest = (kind > 0.5 && kind < 1.5 ? 1.0 : 0.0) * focused() * (1.0 - slab(tone));
   return mix(c, vec3(0.93, 0.95, 0.96), rest * 0.62);
 }
 
 void main() {
+  // The byte holds the colour, and for the robot arm also the part.
+  float toneA = mod(aToneA, 16.0);
+  float toneB = mod(aToneB, 16.0);
   vec3 pa = aPosA;
   vec3 pb = aPosB;
   vec3 na = aNormalA;
   vec3 nb = aNormalB;
-  float beat = mix(signal(pa, aToneA, uSignalA), signal(pb, aToneB, uSignalB), step(0.5, uMix));
-  place(pa, na, aToneA, uFxA, uKind.x);
-  place(pb, nb, aToneB, uFxB, uKind.y);
+  float beat = mix(signal(pa, toneA, uSignalA), signal(pb, toneB, uSignalB), step(0.5, uMix));
+  place(pa, na, toneA, floor(aToneA / 16.0), uFxA, uKind.x);
+  place(pb, nb, toneB, floor(aToneB / 16.0), uFxB, uKind.y);
 
   // Each grain leaves at its own moment, so shapes pour into each other.
   float delay = aRandom.x * 0.42;
@@ -142,8 +165,8 @@ void main() {
   p = uTurn * p;
   n = uTurn * n;
 
-  vec3 ca = shade(uPaletteA[int(aToneA + 0.5)], n, uFxA, uKind.x, aToneA);
-  vec3 cb = shade(uPaletteB[int(aToneB + 0.5)], n, uFxB, uKind.y, aToneB);
+  vec3 ca = shade(uPaletteA[int(toneA + 0.5)], n, uFxA, uKind.x, toneA);
+  vec3 cb = shade(uPaletteB[int(toneB + 0.5)], n, uFxB, uKind.y, toneB);
   vColor = mix(ca, cb, smoothstep(0.25, 0.75, e));
   vColor = mix(vColor, vec3(1.0), max(scan * 0.8, beat * 0.9));
 
@@ -165,7 +188,8 @@ void main() {
   float size = uGrain * uRadius * persp * (0.72 + 0.56 * aRandom.z) * (1.0 + scan * 0.5 + beat * 0.7) * uPresence;
   // Shapes dissolve before they reach the menu, so its links stay readable.
   float clear = smoothstep(uTop, uTop * 1.65, uView.y * 0.5 - s.y);
-  size *= clear;
+  // Grains arrive as fine dust and grow as they find their place.
+  size *= clear * mix(0.35, 1.0, gather);
   gl_PointSize = clamp(size, 1.0, 64.0);
   vSoft = clamp(2.2 / max(size, 1.0), 0.06, 0.9);
   gl_Position = vec4(s / (uView * 0.5), clamp(-p.z * 0.2, -0.99, 0.99), 1.0);

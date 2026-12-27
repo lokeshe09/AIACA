@@ -9,6 +9,16 @@ const links = [
   { label: 'About', to: '/about' },
 ];
 
+const BAR_COLORS: Record<string, string> = {
+  dark: '#002F4B',
+  black: '#14110F',
+  gold: '#F6B01E',
+  red: '#D93A26',
+  madder: '#CF2F6E',
+  blue: '#2743E3',
+  green: '#0B7D55',
+};
+
 /**
  * Finds the section under the menu bar, so the bar can take on its colours.
  * Sections announce themselves with a data-tone attribute.
@@ -55,7 +65,7 @@ const Navbar = () => {
 
   // Phone browsers tint their own bars with this colour.
   useEffect(() => {
-    const color = { dark: '#002F4B', black: '#14110F', gold: '#F6B01E', red: '#D93A26' }[tone] ?? '#ffffff';
+    const color = BAR_COLORS[tone] ?? '#ffffff';
     document.querySelector('meta[name="theme-color"]')?.setAttribute('content', open ? '#ffffff' : color);
   }, [tone, open]);
 

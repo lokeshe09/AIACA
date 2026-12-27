@@ -3,7 +3,7 @@ import type { ShapeId } from './shapes';
 import { stage, type Place, type StopConfig } from './stage';
 import { palettes } from './palettes';
 
-export type Tone = 'light' | 'dark' | 'black' | 'gold' | 'red';
+export type Tone = 'light' | 'dark' | 'black' | 'gold' | 'red' | 'madder' | 'blue' | 'green';
 
 type Props = {
   shape: ShapeId;
