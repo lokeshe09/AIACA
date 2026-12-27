@@ -38,7 +38,7 @@ const Opening = () => {
   }, []);
 
   return (
-    <section className="opening tone" data-tone={act === 0 ? 'light' : 'dark'} data-clear="" data-act={act}>
+    <section className="opening tone" data-tone={act === 0 ? 'light' : 'dark'}>
       <div className="opening-stage">
         <div className="wrap">
           <h1 className="display-hero">

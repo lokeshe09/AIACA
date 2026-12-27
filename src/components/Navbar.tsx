@@ -14,15 +14,13 @@ const links = [
  * Sections announce themselves with a data-tone attribute.
  */
 const useToneBelow = (page: string) => {
-  const [below, setBelow] = useState({ tone: 'light', clear: true });
+  const [tone, setTone] = useState('light');
 
   useEffect(() => {
     const under = new Set<Element>();
     const read = () => {
       const top = [...under].pop();
-      if (!(top instanceof HTMLElement)) return;
-      const next = { tone: top.dataset.tone ?? 'light', clear: top.dataset.clear !== undefined };
-      setBelow((now) => (now.tone === next.tone && now.clear === next.clear ? now : next));
+      if (top) setTone(top.getAttribute('data-tone') ?? 'light');
     };
     const crossing = new IntersectionObserver(
       (entries) => {
@@ -45,13 +43,13 @@ const useToneBelow = (page: string) => {
     };
   }, [page]);
 
-  return below;
+  return tone;
 };
 
 const Navbar = () => {
   const [open, setOpen] = useState(false);
   const { key, pathname } = useLocation();
-  const { tone, clear } = useToneBelow(pathname);
+  const tone = useToneBelow(pathname);
 
   useEffect(() => setOpen(false), [key]);
 
@@ -79,7 +77,7 @@ const Navbar = () => {
   }, [open]);
 
   return (
-    <header data-tone={open ? 'light' : tone} className={`menu-bar ${clear && !open ? 'is-clear' : ''}`}>
+    <header data-tone={open ? 'light' : tone} className="menu-bar">
       <div className="wrap flex h-[4.5rem] items-center justify-between">
         <Link to="/" className="text-[1.05rem] font-bold tracking-[-0.01em] [font-stretch:118%]">
           {company.name}

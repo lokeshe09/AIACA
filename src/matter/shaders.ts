@@ -128,7 +128,7 @@ void main() {
   p = spin(p, vec3(0.0, 1.0, 0.0), flight * (aRandom.x - 0.35) * 1.5);
 
   float gather = smoothstep(delay, delay + 0.58, uIntro);
-  p = spin(p, vec3(0.0, 0.0, 1.0), (1.0 - gather) * 1.4) + scatter * (1.0 - gather) * 1.7;
+  p = spin(p, vec3(0.0, 0.0, 1.0), (1.0 - gather) * 1.4) + scatter * (1.0 - gather) * 0.95;
 
   vec3 n = normalize(mix(na, nb, e) + vec3(0.0001));
   p += n * sin(uTime * 1.1 + aRandom.y * 6.283) * 0.006;
@@ -164,7 +164,7 @@ void main() {
 
   float size = uGrain * uRadius * persp * (0.72 + 0.56 * aRandom.z) * (1.0 + scan * 0.5 + beat * 0.7) * uPresence;
   // Shapes dissolve before they reach the menu, so its links stay readable.
-  float clear = smoothstep(uTop * 0.72, uTop * 1.35, uView.y * 0.5 - s.y);
+  float clear = smoothstep(uTop, uTop * 1.65, uView.y * 0.5 - s.y);
   size *= clear;
   gl_PointSize = clamp(size, 1.0, 64.0);
   vSoft = clamp(2.2 / max(size, 1.0), 0.06, 0.9);

@@ -63,7 +63,6 @@ const MatterStop = ({
       aria-label={label}
       data-matter={fit}
       data-tone={tone}
-      data-clear={tone && ''}
       className={`${tone ? 'tone' : ''} ${className ?? ''}`}
       style={{ '--pigment': palettes[shape][0] } as CSSProperties}
     >

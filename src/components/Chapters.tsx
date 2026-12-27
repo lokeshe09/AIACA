@@ -36,7 +36,7 @@ const chapters: Chapter[] = [
     text: 'Chat and voice assistants that follow the conversation and answer in Telugu, Hindi, English, or whatever your customers speak.',
     caption: 'Hello, four ways.',
     layout: 'base',
-    wide: { x: 0, y: 0.13, size: 0.5 },
+    wide: { x: 0, y: 0.115, size: 0.49 },
     narrow: { x: 0, y: 0.17, size: 0.32 },
   },
   {
@@ -46,7 +46,7 @@ const chapters: Chapter[] = [
     text: 'Read documents, count stock, inspect products and spot the one that’s different, from a photo or a live camera.',
     caption: 'How a face reaches a camera: as loose points, until something connects them.',
     layout: 'left',
-    wide: { x: 0.25, y: -0.04, size: 0.47 },
+    wide: { x: 0.25, y: -0.055, size: 0.44 },
   },
   {
     service: 'ai-integration',

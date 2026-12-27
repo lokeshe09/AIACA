@@ -14,7 +14,7 @@ const Face = ({ element }: { element: Element }) => (
   </>
 );
 
-type Props = { selected: string; onSelect: (symbol: string) => void };
+type Props = { selected?: string; onSelect: (symbol: string) => void };
 
 /** Our technologies as a periodic table: one row per family. */
 const ElementTable = ({ selected, onSelect }: Props) => (

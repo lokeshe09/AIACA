@@ -236,6 +236,12 @@ export const startEngine = (canvas: HTMLCanvasElement): (() => void) | null => {
       return { x: m.middle - viewWidth / 2, y: 0, radius: spot.size * Math.min(m.width, m.height) };
     }
     const span = narrow ? Math.min(viewWidth, viewHeight * 0.62) : Math.min(viewHeight, viewWidth * 0.62);
+    if (!narrow && viewHeight <= 540) {
+      // Hardly any height: shapes that sit above their text move beside it.
+      const centred = Math.abs(spot.x) < 0.1;
+      const size = centred ? spot.size * 0.66 : spot.size * 0.9;
+      return { x: (centred ? 0.25 : spot.x) * viewWidth, y: (centred ? 0 : spot.y) * viewHeight - 24, radius: size * span };
+    }
     return { x: spot.x * viewWidth, y: spot.y * viewHeight, radius: spot.size * span };
   };
 
