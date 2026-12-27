@@ -83,7 +83,7 @@ const Navbar = () => {
   }, [open]);
 
   return (
-    <header data-tone={open ? 'light' : tone} className="menu-bar">
+    <header data-tone={open ? 'light' : tone} className={`menu-bar ${open ? 'is-open' : ''}`}>
       <div className="wrap flex h-[4.5rem] items-center justify-between">
         <Link to="/" className="text-[1.05rem] font-bold tracking-[-0.01em] [font-stretch:118%]">
           {company.name}

@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom';
 import CallToAction from '../components/CallToAction';
+import Photo from '../components/Photo';
 import { services } from '../data/content';
 import { usePageMeta } from '../lib/usePageMeta';
 
@@ -33,15 +34,7 @@ const Services = () => {
           <section key={service.slug} id={service.slug} data-tone="light" className="tone above service">
             {photo && (
               <figure className="service-photo">
-                <img
-                  src={`/photos/${photo.file}-1600.webp`}
-                  srcSet={[960, 1600, 2560].map((width) => `/photos/${photo.file}-${width}.webp ${width}w`).join(', ')}
-                  sizes="100vw"
-                  alt={photo.alt}
-                  loading="lazy"
-                  decoding="async"
-                  style={{ objectPosition: photo.focus }}
-                />
+                <Photo name={photo.file} alt={photo.alt} focus={photo.focus} sizes="max(100vw, 150vh)" />
                 <figcaption className="scene-credit">{photo.credit}</figcaption>
               </figure>
             )}
