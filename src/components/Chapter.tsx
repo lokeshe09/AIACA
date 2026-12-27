@@ -35,7 +35,7 @@ const chapters = {
     title: 'Things that didn’t exist this morning',
     text: 'Words, pictures, video, voice and code, made to your brief and grounded in your own documents, so it sounds like you and can show its sources.',
     layout: 'right',
-    wide: { x: -0.24, y: -0.03, size: 0.52 },
+    wide: { x: -0.24, y: -0.045, size: 0.49 },
     narrow: MIDDLE,
   },
   'conversational-ai': {
@@ -44,7 +44,7 @@ const chapters = {
     title: 'Assistants that speak your customer’s language',
     text: 'They hear, understand and answer in Telugu, Hindi, English, Arabic, or whatever your customers speak.',
     layout: 'base',
-    wide: { x: 0, y: 0.155, size: 0.39 },
+    wide: { x: 0, y: 0.155, size: 0.42 },
     narrow: { ...MIDDLE, size: 0.33 },
   },
   'computer-vision': {
@@ -62,7 +62,7 @@ const chapters = {
     title: 'Models that learn your business',
     text: 'Forecast demand, catch what looks wrong and automate the decisions you make a hundred times a day, with models trained on your own data.',
     layout: 'left',
-    wide: { x: 0.245, y: -0.05, size: 0.43 },
+    wide: { x: 0.29, y: -0.055, size: 0.42 },
     narrow: { x: 0.04, y: 0.17, size: 0.31 },
   },
   robotics: {
@@ -126,7 +126,7 @@ const Chapter = ({ service: slug }: { service: keyof typeof chapters }) => {
       className={`panel panel-${chapter.layout}`}
     >
       <div className="panel-inner">
-        <div data-words className="wrap panel-text">
+        <div data-words={chapter.layout === 'base' ? 'below' : ''} className="wrap panel-text">
           <h3 className="display-l">{chapter.title}</h3>
           <div className="panel-body">
             <p className="lead soft">{chapter.text}</p>

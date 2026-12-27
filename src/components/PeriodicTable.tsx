@@ -114,7 +114,7 @@ const PeriodicTable = () => {
   const visible = useRef(false);
   const box = useInView<HTMLDivElement>((inView) => {
     visible.current = inView;
-    if (inView) grid.current?.classList.add('is-in');
+    if (inView) box.current?.classList.add('is-in');
   });
   useEffect(() => {
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
@@ -174,7 +174,7 @@ const PeriodicTable = () => {
       </div>
 
       <div className="ptable-scroll">
-        <div ref={grid} role="group" aria-label="Periodic table of AI. Use the arrow keys to move." className="ptable-grid" onKeyDown={onKeyDown}>
+        <div ref={grid} role="group" aria-label="Periodic table of AI. Use the arrow keys to move." className={`ptable-grid ${lit ? 'is-filtered' : ''}`} onKeyDown={onKeyDown}>
           {elements.map((element) => (
             <Cell
               key={element.number}

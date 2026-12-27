@@ -83,16 +83,18 @@ const pageTop = (el: HTMLElement) => {
 };
 
 /**
- * On narrow screens the shape sits above or below the words. This finds which,
- * and how much space is left, so shapes never end up behind the text.
+ * Where the shape sits above or below the words, this finds which, and how much
+ * space is left, so shapes never end up behind the text.
  */
-const findRoom = (el: HTMLElement): Room | null => {
+const findRoom = (el: HTMLElement, narrow: boolean): Room | null => {
   const words = (el.querySelector('[data-words]') ?? el.closest('section')?.querySelector('[data-words]')) as HTMLElement | null;
+  // On wide screens this only applies where the words sit underneath.
+  if (!narrow && (words?.dataset.words !== 'below' || window.innerHeight <= 540)) return null;
   const frame = words?.parentElement;
   const [first, last] = [words?.firstElementChild, words?.lastElementChild];
   if (!frame || !(first instanceof HTMLElement) || !(last instanceof HTMLElement)) return null;
   const start = pageTop(frame);
-  const top = pageTop(first) - start;
+  const top = Math.min(pageTop(first), pageTop(last)) - start;
   const bottom = pageTop(last) - start + last.offsetHeight;
   const height = frame.offsetHeight;
   const pinned = frame === el ? 0 : height;
@@ -257,7 +259,7 @@ export const startEngine = (canvas: HTMLCanvasElement, onFail: () => void): (() 
     measured = [...stage.stops.values()]
       .map((stop) => {
         const rect = stop.el.getBoundingClientRect();
-        const room = narrow && stop.config.fit === 'view' ? findRoom(stop.el) : null;
+        const room = stop.config.fit === 'view' ? findRoom(stop.el, narrow) : null;
         return {
           stop,
           centre: rect.top + scroll + rect.height / 2,

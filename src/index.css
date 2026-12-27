@@ -299,6 +299,32 @@
   .panel-link {
     margin-top: 0.9rem;
   }
+  /* Phones: shorter text leaves room for the shape. */
+  @media (max-width: 559.98px) {
+    .panel .display-l {
+      font-size: clamp(1.9rem, 1.05rem + 4vw, 2.35rem);
+    }
+    .panel .lead {
+      font-size: 1.02rem;
+      line-height: 1.42;
+    }
+    .panel .features {
+      gap: 0.2rem 1rem;
+      margin-top: 0.75rem;
+      font-size: 0.88rem;
+    }
+    .panel .panel-body {
+      margin-top: 0.65rem;
+    }
+    .panel .panel-link {
+      margin-top: 0.65rem;
+    }
+  }
+  @media (max-width: 559.98px) and (max-height: 760px) {
+    .panel .features > :nth-child(n + 7) {
+      display: none;
+    }
+  }
 
   .closing {
     min-height: 100svh;
@@ -706,10 +732,10 @@
     line-height: 1.15;
     color: rgb(255 255 255 / 0.7);
   }
-  .ptable-grid:not(.is-in) .cell {
+  .ptable:not(.is-in) .cell {
     opacity: 0;
   }
-  .ptable-grid.is-in .cell {
+  .ptable.is-in .cell {
     animation: cell-in 0.55s cubic-bezier(0.2, 1.2, 0.4, 1) var(--wait) backwards;
   }
   .ptable-families {
@@ -802,6 +828,31 @@
     .ptable-symbol {
       width: 5.2rem;
       font-size: 3.8rem;
+    }
+  }
+
+  /* On phones a search leaves only the matches, side by side. */
+  @media (max-width: 899.98px) {
+    .ptable-grid.is-filtered {
+      display: flex;
+      flex-wrap: wrap;
+      align-content: flex-start;
+      gap: 0.4rem;
+      width: auto;
+      min-height: 17rem;
+    }
+    .is-filtered .cell {
+      width: 4.9rem;
+      height: 4.9rem;
+    }
+    .is-filtered .cell[aria-pressed='true'] {
+      transform: none;
+      outline: 2px solid #ffffff;
+      outline-offset: 2px;
+    }
+    .is-filtered .cell.is-dim,
+    .is-filtered .cell-range {
+      display: none;
     }
   }
 
@@ -966,7 +1017,7 @@
       animation-timing-function: linear;
       animation-fill-mode: both;
       animation-timeline: --read;
-      animation-range: cover 22% cover 62%;
+      animation-range: cover 12% cover 47%;
     }
   }
 }

@@ -23,7 +23,7 @@ const isReturning = () => {
  * visitor was.
  */
 const ScrollManager = () => {
-  const { pathname, hash, key } = useLocation();
+  const { pathname, search, hash, key } = useLocation();
   const type = useNavigationType();
   const positions = useRef<Record<string, number> | null>(null);
   positions.current ??= load();
@@ -31,6 +31,8 @@ const ScrollManager = () => {
   const place = `${pathname}${hash}:${key}`;
   const current = useRef(place);
   const firstLoad = useRef(true);
+  const address = pathname + search + hash;
+  const lastAddress = useRef(address);
 
   useEffect(() => {
     window.history.scrollRestoration = 'manual';
@@ -57,8 +59,11 @@ const ScrollManager = () => {
   }, [place]);
 
   useLayoutEffect(() => {
-    // A changed ?query on the same page is not a new visit, so nothing moves.
-    if (type === 'REPLACE' && !firstLoad.current) {
+    // The router also reports a link to the current page as a replacement. Only
+    // when the address really changed (a new ?query) should nothing move.
+    const updated = type === 'REPLACE' && !firstLoad.current && address !== lastAddress.current;
+    lastAddress.current = address;
+    if (updated) {
       if (positions.current) positions.current[place] = window.scrollY;
       return;
     }
@@ -72,7 +77,7 @@ const ScrollManager = () => {
     const section = hash ? document.getElementById(decodeURIComponent(hash.slice(1))) : null;
     if (section) section.scrollIntoView({ behavior: 'instant', block: 'start' });
     else window.scrollTo({ top: 0, behavior: 'instant' });
-  }, [place, hash, type]);
+  }, [place, address, hash, type]);
 
   return null;
 };
