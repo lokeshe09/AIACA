@@ -26,7 +26,7 @@ const Service = () => {
         tone="black"
         media={
           <>
-            <img src={`/photos/${small}.webp`} width={960} height={640} decoding="async" alt={alt} style={{ objectPosition: focus }} />
+            <img src={`/photos/${small}.webp`} width={960} height={640} decoding="async" alt={alt} style={{ objectPosition: focus }} {...{ fetchpriority: 'high' }} />
             {full && <p className="scene-credit">{full.credit}</p>}
           </>
         }

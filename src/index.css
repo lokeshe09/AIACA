@@ -1265,11 +1265,6 @@
     transform: translateY(0.4em);
   }
 }
-@keyframes light-up {
-  from {
-    opacity: 0;
-  }
-}
 @keyframes part {
   to {
     opacity: 0;
@@ -1301,9 +1296,6 @@
 @media (prefers-reduced-motion: no-preference) {
   .rise-word {
     animation: word 0.9s cubic-bezier(0.15, 0.8, 0.2, 1) calc(0.1s + var(--i) * 0.06s) backwards;
-  }
-  .orbit-tagline {
-    animation: light-up 1.4s 0.15s ease-out backwards;
   }
   @supports (animation-timeline: view()) {
     /* The opening holds still while the metal turns to gold. */

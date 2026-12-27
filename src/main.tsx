@@ -13,6 +13,7 @@ const website = (
   </StrictMode>
 );
 
-// Published pages arrive already written; while developing, the page starts empty.
-if (root.firstElementChild) hydrateRoot(root, website);
+// Published pages arrive already written, so visitors see them before any of this
+// runs. While developing, the page starts empty.
+if (root.firstElementChild) requestAnimationFrame(() => setTimeout(() => hydrateRoot(root, website)));
 else createRoot(root).render(website);

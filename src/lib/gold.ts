@@ -96,10 +96,8 @@ export const startGold = ({ section, canvas, onReady, onGold }: Parts) => {
     gl.attachShader(program, shader);
   }
   gl.linkProgram(program);
-  if (!gl.getProgramParameter(program, gl.LINK_STATUS)) return () => {};
-  gl.useProgram(program);
-  const place = (name: string) => gl.getUniformLocation(program, name);
-  const [uView, uPointer, uPush, uTime, uGold, uFlat] = ['uView', 'uPointer', 'uPush', 'uTime', 'uGold', 'uFlat'].map(place);
+  // Many browsers can prepare the drawing on the side; asking too early would hold the page up.
+  const aside = gl.getExtension('KHR_parallel_shader_compile');
 
   const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const pointer = { x: 0, y: 0 };
@@ -109,6 +107,9 @@ export const startGold = ({ section, canvas, onReady, onGold }: Parts) => {
   let [frame, previous, clock, quality] = [0, 0, 14, 1];
   let [slow, counted] = [0, 0];
   let isGold = false;
+  let stopped = false;
+  let waiting = 0;
+  let places: Record<string, WebGLUniformLocation | null> = {};
   let visible = false;
 
   const measure = () => {
@@ -125,12 +126,12 @@ export const startGold = ({ section, canvas, onReady, onGold }: Parts) => {
   const draw = () => {
     const progress = travel > height * 0.5 ? clamp(window.scrollY / travel) : 0;
     const flat = smooth(0.42, 0.74, progress);
-    gl.uniform2f(uView, canvas.width, canvas.height);
-    gl.uniform2f(uPointer, follow.x, follow.y);
-    gl.uniform2f(uPush, push.x, push.y);
-    gl.uniform1f(uTime, clock);
-    gl.uniform1f(uGold, smooth(0, 0.5, progress));
-    gl.uniform1f(uFlat, flat);
+    gl.uniform2f(places.uView, canvas.width, canvas.height);
+    gl.uniform2f(places.uPointer, follow.x, follow.y);
+    gl.uniform2f(places.uPush, push.x, push.y);
+    gl.uniform1f(places.uTime, clock);
+    gl.uniform1f(places.uGold, smooth(0, 0.5, progress));
+    gl.uniform1f(places.uFlat, flat);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
     if (progress > 0.22 !== isGold) {
       isGold = !isGold;
@@ -186,15 +187,30 @@ export const startGold = ({ section, canvas, onReady, onGold }: Parts) => {
     draw();
   });
 
-  measure();
-  draw();
-  onReady();
-  watcher.observe(section);
-  resizer.observe(canvas);
-  window.addEventListener('pointermove', onPointer, { passive: true });
-  window.addEventListener('scroll', onScroll, { passive: true });
+  const begin = () => {
+    if (stopped) return;
+    if (aside && !gl.getProgramParameter(program, aside.COMPLETION_STATUS_KHR)) {
+      waiting = window.setTimeout(begin, 40);
+      return;
+    }
+    if (!gl.getProgramParameter(program, gl.LINK_STATUS)) return;
+    gl.useProgram(program);
+    places = Object.fromEntries(
+      ['uView', 'uPointer', 'uPush', 'uTime', 'uGold', 'uFlat'].map((name) => [name, gl.getUniformLocation(program, name)]),
+    );
+    measure();
+    draw();
+    onReady();
+    watcher.observe(section);
+    resizer.observe(canvas);
+    window.addEventListener('pointermove', onPointer, { passive: true });
+    window.addEventListener('scroll', onScroll, { passive: true });
+  };
+  begin();
 
   return () => {
+    stopped = true;
+    window.clearTimeout(waiting);
     cancelAnimationFrame(frame);
     visible = false;
     watcher.disconnect();
