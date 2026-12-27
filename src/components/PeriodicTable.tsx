@@ -65,9 +65,9 @@ const PeriodicTable = () => {
   /** On phones the table is wider than the screen, so bring the cell into view. */
   const reveal = useCallback((element: Element) => {
     const scroller = grid.current?.parentElement;
-    const cell = grid.current?.querySelector<HTMLElement>(`[data-n="${element.number}"]`);
-    if (!scroller || !cell || scroller.scrollWidth <= scroller.clientWidth) return;
-    scroller.scrollTo({ left: cell.offsetLeft - (scroller.clientWidth - cell.offsetWidth) / 2, behavior: 'smooth' });
+    const place = grid.current?.querySelector<HTMLElement>(`[data-n="${element.number}"]`);
+    if (!scroller || !place || scroller.scrollWidth <= scroller.clientWidth) return;
+    scroller.scrollTo({ left: place.offsetLeft - (scroller.clientWidth - place.offsetWidth) / 2, behavior: 'smooth' });
   }, []);
 
   const pick = useCallback((element: Element) => {
