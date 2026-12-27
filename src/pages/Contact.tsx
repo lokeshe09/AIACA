@@ -2,6 +2,7 @@ import { useRef, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { company, officeHours, services, socialLinks } from '../data/content';
 import { useOfficeClock } from '../lib/hours';
+import Rise from '../components/Rise';
 import { usePageMeta } from '../lib/usePageMeta';
 
 const options = [...services.map(({ slug, title }) => ({ slug, title })), { slug: 'students', title: 'Students and research' }];
@@ -46,7 +47,7 @@ const Contact = () => {
     <>
       <section data-tone="light" className="tone above pb-6 pt-32 wide:pt-44">
         <div className="wrap">
-          <h1 className="display-hero max-w-[8em]">Tell us what you want to build.</h1>
+          <h1 className="display-hero max-w-[8em]"><Rise>Tell us what you want to build.</Rise></h1>
           <p className="lead soft mt-6 max-w-[31rem] wide:mt-8">
             A few lines are enough to start, and we’ll reply with questions, ideas or a plan.
           </p>

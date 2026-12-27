@@ -1,6 +1,7 @@
 import CallToAction from '../components/CallToAction';
 import Split from '../components/Split';
 import { mission, vision } from '../data/content';
+import Rise from '../components/Rise';
 import { usePageMeta } from '../lib/usePageMeta';
 
 const About = () => {
@@ -15,12 +16,12 @@ const About = () => {
         tone="black"
         media={<img src="/photos/atrium.webp" width={960} height={640} decoding="async" alt="Light falling through a tall glass and steel roof" />}
       >
-        <h1 className="display-xl">Made in Hyderabad, built for everywhere.</h1>
+        <h1 className="display-xl"><Rise>Made in Hyderabad, built for everywhere.</Rise></h1>
       </Split>
 
       <section data-tone="light" className="tone above page-full">
         <div className="wrap grid gap-10 wide:grid-cols-[1fr_1.35fr] wide:gap-20">
-          <h2 className="display-l">Why alchemy?</h2>
+          <h2 className="display-l"><Rise>Why alchemy?</Rise></h2>
           <div className="lead max-w-[38rem] space-y-6">
             <p>
               For the best part of two thousand years, alchemists tried to turn ordinary metal into gold. They never

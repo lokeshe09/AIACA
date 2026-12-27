@@ -19,12 +19,13 @@ const Detection = () => {
     <figure ref={box} className={`detect ${seen ? 'is-seen' : ''}`}>
       <div className="detect-frame">
         <img src="/photos/desk.webp" width={960} height={641} loading="lazy" decoding="async" alt="Someone working on a laptop at a wooden table by a window" />
-        {things.map(({ name, box: [left, top, width, height] }, i) => (
+        <span className="detect-beam" />
+        {things.map(({ name, box: [left, top, width, height] }) => (
           <span
             key={name}
             className="detect-box"
             style={
-              { left: `${left}%`, top: `${top}%`, width: `${width}%`, height: `${height}%`, '--wait': `${0.7 + i * 0.35}s` } as CSSProperties
+              { left: `${left}%`, top: `${top}%`, width: `${width}%`, height: `${height}%`, '--wait': `${0.35 + (left / 100) * 1.9}s` } as CSSProperties
             }
           >
             <b>{name}</b>

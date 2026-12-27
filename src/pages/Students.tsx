@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom';
 import CallToAction from '../components/CallToAction';
 import Split from '../components/Split';
 import { studentHelp } from '../data/content';
+import Rise from '../components/Rise';
 import { usePageMeta } from '../lib/usePageMeta';
 
 const Students = () => {
@@ -18,7 +19,7 @@ const Students = () => {
           <img src="/photos/hall.webp" width={960} height={640} decoding="async" alt="A grand old library, its walls lined with books from floor to ceiling" />
         }
       >
-        <h1 className="display-xl">Learn AI by building it.</h1>
+        <h1 className="display-xl"><Rise>Learn AI by building it.</Rise></h1>
         <p className="lead soft mt-6 max-w-[30rem]">
           Projects, research papers, assignments and training for students, from the people who do this work every day.
         </p>
@@ -31,9 +32,7 @@ const Students = () => {
 
       <section data-tone="light" className="tone above page-full" aria-labelledby="help">
         <div className="wrap">
-          <h2 id="help" className="display-xl max-w-[9em]">
-            What we can help you with.
-          </h2>
+          <h2 id="help" className="display-xl max-w-[9em]"><Rise>What we can help you with.</Rise></h2>
           <ul className="help">
             {studentHelp.map((item) => (
               <li key={item.title}>
@@ -59,7 +58,7 @@ const Students = () => {
           <img src="/photos/notes.webp" width={960} height={640} loading="lazy" decoding="async" alt="A laptop with an open notebook and pen beside it" />
         }
       >
-        <h2 className="display-l">It stays your work.</h2>
+        <h2 className="display-l"><Rise>It stays your work.</Rise></h2>
         <p className="lead soft mt-6 max-w-[30rem]">
           We teach, review and unblock. You write it, you submit it and you can defend it in the viva, because you
           understand it. Tell us your college’s rules and we’ll keep to them.

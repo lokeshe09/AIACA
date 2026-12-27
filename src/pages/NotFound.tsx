@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom';
+import Rise from '../components/Rise';
 import { usePageMeta } from '../lib/usePageMeta';
 
 const NotFound = () => {
@@ -7,7 +8,7 @@ const NotFound = () => {
   return (
     <section data-tone="light" className="tone above page-full">
       <div className="wrap">
-        <h1 className="display-xl max-w-[8em]">We’ve looked everywhere.</h1>
+        <h1 className="display-xl max-w-[8em]"><Rise>We’ve looked everywhere.</Rise></h1>
         <p className="lead soft mt-6 max-w-[27rem]">
           There’s no page at this address. It may have moved, or the link may have a typo.
         </p>

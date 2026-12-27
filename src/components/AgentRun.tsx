@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import Rise from './Rise';
 import { useInView } from '../lib/useInView';
 
 type Step = { who: string; does: string; finds: string; lang?: string };
@@ -117,7 +118,7 @@ const AgentRun = () => {
       <div className="wrap run-layout">
         <div>
           <h2 id="run-heading" className="display-l">
-            Agents that finish the job.
+            <Rise>Agents that finish the job.</Rise>
           </h2>
           <p className="lead soft mt-5 max-w-[27rem]">
             Give them a goal. They plan the steps, use your tools and check each other’s work. When it matters, they stop and ask.

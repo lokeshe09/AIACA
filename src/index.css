@@ -182,13 +182,20 @@
     padding-block: 7rem 5rem;
   }
 
-  .scene {
+  .scene,
+  .scene-stage {
     display: flex;
     align-items: flex-end;
     min-height: 100svh;
     overflow: clip;
     padding-block: 6rem 4.5rem;
+  }
+  .scene,
+  .fly {
     view-timeline-name: --scene;
+  }
+  .scene-stage {
+    position: relative;
   }
   /* On screens with room, each photograph waits while the next page slides over it. */
   @media (min-height: 600px) {
@@ -262,6 +269,52 @@
     width: 100%;
     height: 100%;
   }
+  .orbit .photo {
+    transform: translateY(16%);
+    transition: opacity 1.8s ease-out, transform 2.8s cubic-bezier(0.12, 0.75, 0.15, 1);
+  }
+  .orbit .photo.is-ready {
+    transform: none;
+  }
+  .finale {
+    overflow: clip;
+    align-items: flex-start;
+    padding-top: clamp(6.5rem, 17svh, 11rem);
+    text-align: center;
+  }
+  .finale > .wrap {
+    position: relative;
+  }
+  .finale .btn-outline {
+    background-color: rgb(0 0 0 / 0.45);
+  }
+  .rise-word {
+    display: inline-block;
+  }
+  .network {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 1;
+  }
+  .network line {
+    stroke: #f6b01e;
+    stroke-width: 2.2;
+    stroke-dasharray: 1;
+  }
+  .network circle {
+    fill: #f6b01e;
+  }
+  .curtain {
+    position: fixed;
+    inset: 0;
+    z-index: 40;
+    background: #000000;
+    pointer-events: none;
+    transform: scaleY(0);
+    transform-origin: top;
+  }
   .orbit-title {
     position: relative;
     display: flex;
@@ -323,21 +376,9 @@
     font-weight: 600;
   }
 
-  .index {
-    margin-top: 3rem;
-  }
-  .index a {
-    display: grid;
-    gap: 0.4rem;
-    border-top: 1px solid #dcdcdc;
-    padding-block: 1.4rem;
-    transition: border-color 0.2s;
-  }
-  .index a:hover {
-    border-color: #000000;
-  }
-  .index a:hover .soft {
-    color: var(--fg);
+  /* Services side by side. Without scroll effects they simply stack. */
+  .reel-panel {
+    padding: 4rem 1.25rem;
   }
 
   .help {
@@ -391,6 +432,20 @@
     width: 100%;
     height: auto;
   }
+  .detect-frame {
+    overflow: clip;
+  }
+  .detect-beam {
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: 28%;
+    border-right: 2px solid #f6b01e;
+    background: linear-gradient(to right, transparent, rgb(246 176 30 / 0.4));
+    transform: translateX(-101%);
+  }
+  .is-seen .detect-beam {
+    animation: scan 2.5s 0.2s linear;
+  }
   .detect-box {
     position: absolute;
     border: 2px solid #f6b01e;
@@ -433,7 +488,8 @@
     .orbit-title .lead {
       max-width: none;
     }
-    .scene {
+    .scene,
+    .scene-stage {
       align-items: center;
       padding-block: 5.5rem 3rem;
     }
@@ -481,15 +537,8 @@
     .split-flip .split-text {
       padding-left: 5rem;
     }
-    .index,
     .help {
       margin-top: 5rem;
-    }
-    .index a {
-      grid-template-columns: 1fr 1.35fr;
-      align-items: baseline;
-      gap: 3rem;
-      padding-block: 1.6rem;
     }
     .help > li {
       grid-template-columns: 1fr 1.35fr;
@@ -1087,6 +1136,56 @@
     transform: translateY(2.5rem);
   }
 }
+@keyframes scan {
+  to {
+    transform: translateX(360%);
+  }
+}
+@keyframes lift {
+  from {
+    transform: none;
+  }
+}
+@keyframes word {
+  from {
+    opacity: 0;
+    transform: translateY(0.75em) rotate(5deg);
+  }
+}
+@keyframes draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes fly {
+  to {
+    transform: scale(2.1);
+  }
+}
+@keyframes pull {
+  to {
+    transform: translateX(calc(100vw - 100%));
+  }
+}
+@keyframes fill {
+  from {
+    transform: scaleX(0);
+  }
+}
+@keyframes open {
+  from {
+    transform: scale(0.62);
+    border-radius: 4rem;
+  }
+}
+@keyframes sunrise {
+  from {
+    transform: translateY(26%);
+  }
+}
 @keyframes drift {
   from {
     transform: scale(1.22);
@@ -1105,6 +1204,12 @@
 }
 /* Scroll-linked effects run on the browser's own timeline, not in JavaScript. */
 @media (prefers-reduced-motion: no-preference) {
+  .curtain {
+    animation: lift 0.75s cubic-bezier(0.7, 0, 0.15, 1);
+  }
+  h1 .rise-word {
+    animation: word 0.8s cubic-bezier(0.15, 0.8, 0.2, 1) calc(0.12s + var(--i) * 0.07s) backwards;
+  }
   .orbit-earth {
     animation: turn 70s ease-in-out infinite alternate;
   }
@@ -1119,7 +1224,7 @@
   }
   @supports (animation-timeline: view()) {
     .scene-photo img,
-    .scene-text > * {
+    .scene-text > :not(h2) {
       animation-duration: 1ms;
       animation-timing-function: linear;
       animation-fill-mode: both;
@@ -1129,7 +1234,109 @@
       animation-name: drift;
       animation-range: entry 0% entry 100%;
     }
-    .scene-text > * {
+    h2 .rise {
+      display: block;
+      view-timeline-name: --rise;
+    }
+    h2 .rise-word,
+    .network line,
+    .fly .scene-photo img,
+    .reel-track,
+    .reel-progress,
+    .split-media > img,
+    .finale .photo {
+      animation-duration: 1ms;
+      animation-timing-function: linear;
+      animation-fill-mode: both;
+    }
+    h2 .rise-word {
+      animation-name: word;
+      animation-timeline: --rise;
+      animation-range: cover calc(4% + var(--i) * 2.5%) cover calc(20% + var(--i) * 2.5%);
+    }
+
+    /* The network draws itself as the page arrives, then holds. */
+    .network {
+      animation: drift 1ms linear both;
+      animation-timeline: --scene;
+      animation-range: entry 0% entry 100%;
+    }
+    .network line {
+      animation-name: draw;
+      animation-timeline: --scene;
+      animation-range: entry 45% entry 100%;
+    }
+
+    .fly {
+      height: 230svh;
+    }
+    .fly .scene-stage {
+      position: sticky;
+      top: 0;
+      height: 100svh;
+      overflow: clip;
+    }
+    .fly .scene-photo img {
+      animation-name: fly;
+      animation-range: contain 0% contain 100%;
+      transform-origin: 50% 41%;
+    }
+
+    .reel {
+      height: 560svh;
+      view-timeline-name: --reel;
+    }
+    .reel-stage {
+      position: sticky;
+      top: 0;
+      height: 100svh;
+      overflow: clip;
+    }
+    .reel-track {
+      display: flex;
+      align-items: center;
+      width: max-content;
+      height: 100%;
+      animation-name: pull;
+      animation-timeline: --reel;
+      animation-range: contain 0% contain 100%;
+    }
+    .reel-panel {
+      width: min(84vw, 58rem);
+      padding: 4.5rem 1.25rem 2rem;
+    }
+    .reel-progress {
+      position: absolute;
+      inset: auto 0 0;
+      height: 5px;
+      background: #f6b01e;
+      transform-origin: left;
+      animation-name: fill;
+      animation-timeline: --reel;
+      animation-range: contain 0% contain 100%;
+    }
+
+    .split {
+      view-timeline-name: --split;
+      overflow: clip;
+    }
+    .split-media > img {
+      animation-name: open;
+      animation-timeline: --split;
+      animation-range: entry 10% entry 100%;
+    }
+    main > .split:first-child .split-media > img {
+      animation: none;
+    }
+    .finale {
+      view-timeline-name: --finale;
+    }
+    .finale .photo {
+      animation-name: sunrise;
+      animation-timeline: --finale;
+      animation-range: entry 0% entry 100%;
+    }
+    .scene-text > :not(h2) {
       animation-name: arrive;
       animation-range: entry 55% entry 100%;
     }
@@ -1171,6 +1378,13 @@
       animation-name: appear;
     }
     @media (min-width: 900px) {
+      .reel-panel {
+        width: min(66vw, 62rem);
+        padding-inline: 3rem;
+      }
+      .reel-intro {
+        width: min(88vw, 76rem);
+      }
       .read {
         --unread: #cfcfcf;
         view-timeline-name: --read;
@@ -1214,5 +1428,22 @@
   }
   .scene-photo::after {
     background: linear-gradient(to right, rgb(0 0 0 / 0.86) 4%, rgb(0 0 0 / 0.55) 45%, transparent 80%);
+  }
+  .orbit-tagline {
+    font-size: clamp(1.7rem, 11.5svh, 3.2rem);
+  }
+  .orbit-tagline span:nth-child(-n + 2) {
+    display: inline;
+  }
+  .orbit-title {
+    padding-top: 4.9rem;
+  }
+  .orbit-title .lead {
+    max-width: none;
+    margin-top: 0.6rem;
+    font-size: 1rem;
+  }
+  .orbit-actions {
+    margin-top: 0.9rem;
   }
 }

@@ -1,12 +1,14 @@
 import { Link } from 'react-router-dom';
 import AgentRun from '../components/AgentRun';
+import CityNetwork from '../components/CityNetwork';
 import CallToAction from '../components/CallToAction';
 import Detection from '../components/Detection';
 import Greetings from '../components/Greetings';
 import Orbit from '../components/Orbit';
 import Scene from '../components/Scene';
 import Split from '../components/Split';
-import { services } from '../data/content';
+import Reel from '../components/Reel';
+import Rise from '../components/Rise';
 import { usePageMeta } from '../lib/usePageMeta';
 
 const More = ({ to, children }: { to: string; children: string }) => (
@@ -33,7 +35,7 @@ const Home = () => {
         alt="The gold visor and helmet of a humanoid robot"
         credit="Robonaut 2. Photo: NASA/Keegan Barber"
       >
-        <h2 className="display-xl">Intelligence with hands.</h2>
+        <h2 className="display-xl"><Rise>Intelligence with hands.</Rise></h2>
         <p className="lead soft mt-6 max-w-[27rem]">
           Robots, cameras, drones and sensors that make up their own minds on the spot, even when the connection drops.
         </p>
@@ -44,11 +46,12 @@ const Home = () => {
 
       <Scene
         photo="delhi"
+        overlay={<CityNetwork />}
         focus="50% 50%"
         alt="The streets of Delhi lit up at night, seen from directly above"
         credit="Delhi at night. Photo: NASA/Don Pettit"
       >
-        <h2 className="display-xl">See the pattern in everything.</h2>
+        <h2 className="display-xl"><Rise>See the pattern in everything.</Rise></h2>
         <p className="lead soft mt-6 max-w-[28rem]">
           Forecast demand, catch what looks wrong and automate the decisions you make a hundred times a day, with models
           trained on your own data.
@@ -61,7 +64,7 @@ const Home = () => {
           <img src="/photos/hall.webp" width={960} height={640} loading="lazy" decoding="async" alt="A grand old library, its walls lined with books from floor to ceiling" />
         }
       >
-        <h2 className="display-l">It has read everything you’ve ever written.</h2>
+        <h2 className="display-l"><Rise>It has read everything you’ve ever written.</Rise></h2>
         <p className="lead soft mt-6 max-w-[30rem]">
           Generative AI grounded in your own documents. It writes, answers, draws and codes in your voice, and shows where
           every answer came from.
@@ -70,12 +73,13 @@ const Home = () => {
       </Split>
 
       <Scene
+        fly
         photo="sierra"
         focus="50% 60%"
         alt="A long aisle between two rows of supercomputer cabinets"
         credit="Sierra supercomputer. Photo: US Department of Energy"
       >
-        <h2 className="display-xl">Built to run at any size.</h2>
+        <h2 className="display-xl"><Rise>Built to run at any size.</Rise></h2>
         <p className="lead soft mt-6 max-w-[27rem]">
           Training, deployment and monitoring on the right hardware, so your models stay quick when everyone arrives at
           once.
@@ -87,7 +91,7 @@ const Home = () => {
         <div className="wrap">
           <Greetings />
           <div className="mt-10 grid gap-6 wide:mt-14 wide:grid-cols-2 wide:gap-16">
-            <h2 className="display-m max-w-[14em]">Assistants that speak your customer’s language.</h2>
+            <h2 className="display-m max-w-[14em]"><Rise>Assistants that speak your customer’s language.</Rise></h2>
             <div>
               <p className="lead soft max-w-[32rem]">
                 On the phone, on WhatsApp or on your website. They listen, understand and answer in the language the customer
@@ -100,7 +104,7 @@ const Home = () => {
       </section>
 
       <Split tone="black" flip media={<Detection />}>
-        <h2 className="display-l">Software that can see.</h2>
+        <h2 className="display-l"><Rise>Software that can see.</Rise></h2>
         <p className="lead soft mt-6 max-w-[30rem]">
           It reads paperwork, counts stock, inspects products and spots the one that’s different, from a photo or a live
           camera.
@@ -108,24 +112,7 @@ const Home = () => {
         <More to="/services#computer-vision">Computer vision</More>
       </Split>
 
-      <section data-tone="light" className="tone above page-full" aria-labelledby="everything">
-        <div className="wrap">
-          <h2 id="everything" className="display-xl max-w-[9em]">
-            Everything AI can do. One team.
-          </h2>
-          <ul className="index">
-            {services.map((service) => (
-              <li key={service.slug}>
-                <Link to={`/services#${service.slug}`}>
-                  <span className="display-m">{service.title}</span>
-                  <span className="soft">{service.features.join(', ')}</span>
-                </Link>
-              </li>
-            ))}
-          </ul>
-          <More to="/technology">See all 118 methods and tools we work with</More>
-        </div>
-      </section>
+      <Reel />
 
       <Scene
         photo="discover"
@@ -133,7 +120,7 @@ const Home = () => {
         alt="Supercomputer racks glowing blue in a dark room"
         credit="Discover supercomputer. Photo: NASA/Bill Hrybyk"
       >
-        <h2 className="display-xl">Private stays private.</h2>
+        <h2 className="display-xl"><Rise>Private stays private.</Rise></h2>
         <p className="lead soft mt-6 max-w-[27rem]">
           We protect the model, the people whose data trained it, and everything that passes through.
         </p>
@@ -146,7 +133,7 @@ const Home = () => {
           <img src="/photos/papers.webp" width={960} height={641} loading="lazy" decoding="async" alt="Two people working through handwritten notes beside their laptops" />
         }
       >
-        <h2 className="display-l">Students, bring your hardest problem.</h2>
+        <h2 className="display-l"><Rise>Students, bring your hardest problem.</Rise></h2>
         <p className="lead soft mt-6 max-w-[30rem]">
           Final-year projects, research papers, assignments and AI training, with an engineer beside you until you can
           explain every line yourself.
