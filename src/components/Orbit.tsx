@@ -21,7 +21,7 @@ const Orbit = () => {
   }, []);
 
   return (
-    <section ref={section} data-tone={gold ? 'gold' : 'black'} className={`tone above orbit ${live ? 'is-live' : ''}`}>
+    <section ref={section} data-tone={gold ? 'gold' : 'clear'} className={`tone above orbit ${live ? 'is-live' : ''}`}>
       <div className="orbit-stage">
         <canvas ref={canvas} className="orbit-canvas" aria-hidden="true" />
         <div className="wrap orbit-front">

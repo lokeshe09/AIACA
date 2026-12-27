@@ -51,6 +51,8 @@
     --fg: #000000;
     --soft: #5c5c5c;
   }
+  /* Black, with a menu bar that lets the opening show through. */
+  [data-tone='clear'],
   [data-tone='black'] {
     --bg: #000000;
     --fg: #ffffff;
@@ -83,6 +85,11 @@
     backdrop-filter: blur(18px) saturate(1.5);
     color: var(--fg);
     transition: background-color 0.4s, color 0.4s;
+  }
+  .menu-bar[data-tone='clear'] {
+    background-color: transparent;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
   }
   .menu-bar.is-open {
     background-color: var(--bg);
@@ -349,6 +356,11 @@
     opacity: 1;
     visibility: visible;
     transition: opacity 0.5s 0.25s;
+  }
+  @media (max-aspect-ratio: 4/3) {
+    .roll-list .is-past {
+      visibility: hidden;
+    }
   }
   @media (min-aspect-ratio: 4/3) {
     .roll-stage {
@@ -1242,7 +1254,7 @@
     .orbit-statement {
       animation: part 1ms linear both;
       animation-timeline: --orbit;
-      animation-range: contain 2% contain 34%;
+      animation-range: contain 1% contain 24%;
     }
     .orbit-tagline span {
       --to: -40vw;
