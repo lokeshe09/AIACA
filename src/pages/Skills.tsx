@@ -48,7 +48,7 @@ const Skills = () => {
               ))}
             </p>
             {partOf.length > 0 && (
-              <p>
+              <p className="hidden wide:block">
                 Part of{' '}
                 <Link to={`/services#${partOf[0].slug}`} className="link font-semibold">
                   {partOf[0].title}

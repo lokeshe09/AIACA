@@ -25,6 +25,19 @@ export const palettes: Record<ShapeId, string[]> = {
   charminar: ['#F3BF72', '#E5412C'],
 };
 
+/** Grain size per shape, so large surfaces look as solid as small ones. */
+export const grains: Record<ShapeId, number> = {
+  swirl: 1,
+  bubble: 1.04,
+  face: 0.92,
+  leaf: 0.95,
+  network: 0.8,
+  docs: 0.98,
+  gold: 1.12,
+  stack: 1.3,
+  charminar: 0.96,
+};
+
 /**
  * Behaviour per shape: thin (lit from both sides), flow (keeps swirling),
  * scan (a line of light passes over it), bob (tone 1 bounces like typing dots).

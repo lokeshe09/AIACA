@@ -82,7 +82,7 @@
 
   /* ------------------------------ Actions ------------------------------ */
   .btn {
-    @apply inline-flex items-center justify-center gap-2.5 rounded-lg px-5 text-base font-semibold;
+    @apply inline-flex items-center justify-center gap-2.5 rounded-lg px-4 text-[0.97rem] font-semibold wide:px-5 wide:text-base;
     min-height: 3rem;
     transition: background-color 0.18s, color 0.18s, box-shadow 0.18s, transform 0.18s;
   }

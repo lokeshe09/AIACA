@@ -141,7 +141,7 @@ void main() {
   float r = dot(q, q);
   if (r > 1.0) discard;
   float alpha = 1.0 - smoothstep(1.0 - vSoft, 1.0, sqrt(r));
-  if (alpha < 0.12) discard;
+  if (alpha < 0.4) discard; // keeps the gaps between beads free of pale outlines
   // Shade each grain like a tiny bead.
   float bead = dot(vec3(q.x, -q.y, sqrt(1.0 - r)), vec3(-0.424, 0.707, 0.566));
   vec3 color = clamp(vColor * (0.84 + 0.24 * bead), 0.0, 1.0);

@@ -1,4 +1,4 @@
-import { effects, palettes } from './palettes';
+import { effects, grains, palettes } from './palettes';
 import { fragmentShader, vertexShader } from './shaders';
 import { STACK_PITCH, STACK_YAW, STRIDE, buildRandom, buildShape, type ShapeId } from './shapes';
 import { stage, type Stop } from './stage';
@@ -77,8 +77,8 @@ export const startEngine = (canvas: HTMLCanvasElement): (() => void) | null => {
   const gl = context;
 
   const phone = Math.min(window.screen.width, window.screen.height) < 700;
-  const count = phone ? 34000 : 76000;
-  const baseGrain = phone ? 0.03 : 0.0205;
+  const count = phone ? 36000 : 92000;
+  const baseGrain = phone ? 0.0305 : 0.0195;
 
   /* ------------------------------- GPU setup ------------------------------ */
 
@@ -129,7 +129,7 @@ export const startEngine = (canvas: HTMLCanvasElement): (() => void) | null => {
     const [cp, sp, cr, sr] = [Math.cos(0.92), Math.sin(0.92), Math.cos(-0.28), Math.sin(-0.28)];
     gl.uniform3f(uniforms.uSpinAxis, -cp * sr, cp * cr, sp);
     // Slabs slide along their own x axis, towards the reader.
-    const slide = -0.62;
+    const slide = -0.5;
     gl.uniform3f(
       uniforms.uSlide,
       Math.cos(STACK_YAW) * slide,
@@ -441,7 +441,8 @@ export const startEngine = (canvas: HTMLCanvasElement): (() => void) | null => {
     gl.uniform2f(u.uView, canvas.width, canvas.height);
     gl.uniform2f(u.uCentre, x.value * ratio, centreY * ratio);
     gl.uniform1f(u.uRadius, radius.value * ratio);
-    gl.uniform1f(u.uGrain, baseGrain / Math.sqrt(share));
+    const grain = lerp(grains[shapeA], grains[shapeB], morph.value);
+    gl.uniform1f(u.uGrain, (baseGrain * grain) / Math.sqrt(share));
     gl.uniform1f(u.uMix, morph.value);
     gl.uniform1f(u.uIntro, intro);
     gl.uniform1f(u.uPresence, presence.value);

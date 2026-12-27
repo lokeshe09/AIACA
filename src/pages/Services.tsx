@@ -4,8 +4,8 @@ import CallToAction from '../components/CallToAction';
 import { services } from '../data/content';
 import { usePageMeta } from '../lib/usePageMeta';
 
-const wide = { x: 0.23, y: 0, size: 0.34 };
-const narrow = { x: 0, y: 0.18, size: 0.38 };
+const wide = { x: 0.25, y: -0.02, size: 0.315 };
+const narrow = { x: 0.05, y: 0.17, size: 0.34 };
 
 const Services = () => {
   usePageMeta(
@@ -15,7 +15,7 @@ const Services = () => {
 
   return (
     <>
-      <MatterStop shape="stack" group="services" wide={wide} narrow={{ ...narrow, y: -0.24 }} className="hero">
+      <MatterStop shape="stack" group="services" wide={wide} narrow={{ x: 0, y: -0.24, size: 0.37 }} className="hero">
         <div className="wrap hero-text">
           <h1 className="display-xl max-w-[6.6em]">Every layer of AI, from one team.</h1>
           <p className="lead mt-6 max-w-[29rem] text-slate wide:mt-8">

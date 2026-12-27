@@ -233,7 +233,7 @@ const face = (): Sampler => {
     ];
   };
 
-  const pose = createPose(-0.62, 0.06);
+  const pose = createPose(0.62, 0.06);
   return (rnd) => {
     // Spend more grains on the front, where the detail is.
     let theta = rnd() * TAU;
@@ -255,12 +255,12 @@ const face = (): Sampler => {
     const loosen = smoothstep(0.12, -0.62, p[2]) * smoothstep(-1.1, -0.4, p[1]);
     let tone = 0;
     if (loosen > 0 && rnd() < loosen * 0.85) {
-      const push = Math.pow(rnd(), 2.2) * 0.95 * loosen;
+      const push = Math.pow(rnd(), 2.4) * 0.62 * loosen;
       const jitter = onSphere(rnd);
       p[0] += n[0] * push * 0.5 + jitter[0] * push * 0.3;
       p[1] += n[1] * push * 0.35 + jitter[1] * push * 0.35;
       p[2] += n[2] * push * 0.9 - push * 0.35;
-      tone = push > 0.12 ? 1 : 0;
+      tone = push > 0.09 ? 1 : 0;
     }
     return { p: pose([p[0] * 0.98, p[1] * 0.98 + 0.12, p[2] * 0.98]), n: pose(n), tone };
   };

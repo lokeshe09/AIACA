@@ -19,7 +19,8 @@ const Rail = () => {
   useEffect(() => {
     const observer = new IntersectionObserver(
       (entries) => {
-        for (const entry of entries) if (entry.isIntersecting) setActive(entry.target.id);
+        const entered = entries.find((entry) => entry.isIntersecting)?.target.id;
+        setActive((now) => entered ?? (entries.some((entry) => entry.target.id === now) ? null : now));
       },
       { rootMargin: '-50% 0px -50% 0px' },
     );
@@ -32,7 +33,11 @@ const Rail = () => {
 
   return (
     <nav aria-label="Jump to a project" className="sticky top-[50svh] z-[3] hidden h-0 wide:block">
-      <ul className="absolute right-3 -translate-y-1/2">
+      <ul
+        className={`absolute right-3 -translate-y-1/2 transition-[opacity,visibility] duration-300 ${
+          active ? 'visible opacity-100' : 'invisible opacity-0'
+        }`}
+      >
         {projects.map((project) => (
           <li key={project.slug}>
             <button
@@ -68,8 +73,8 @@ const Home = () => {
       <MatterStop
         shape="swirl"
         group="home"
-        wide={{ x: 0.235, y: -0.01, size: 0.36 }}
-        narrow={{ x: 0, y: -0.25, size: 0.44 }}
+        wide={{ x: 0.24, y: -0.02, size: 0.345 }}
+        narrow={{ x: 0, y: -0.32, size: 0.42 }}
         className="hero"
       >
         <div className="wrap hero-text">
@@ -103,13 +108,13 @@ const Home = () => {
               id={project.slug}
               shape={project.shape}
               group="home"
-              wide={{ x: right ? -0.23 : 0.23, y: 0, size: 0.35 }}
+              wide={{ x: right ? -0.235 : 0.235, y: -0.01, size: 0.35 }}
               narrow={{ x: 0, y: 0.17, size: 0.4 }}
               className={`panel ${right ? 'panel-right' : ''}`}
             >
               <div className="panel-inner">
                 <div className="wrap">
-                  <div className={`max-w-[34rem] ${right ? 'wide:ml-[56%]' : ''}`}>
+                  <div className={`max-w-[34rem] ${right ? 'wide:ml-[57%]' : ''}`}>
                     <h3 className="display-l">{project.title}</h3>
                     <p className="lead mt-4 text-slate wide:mt-6">{project.description}</p>
                     <ul className="mt-5 grid grid-cols-2 gap-x-6 gap-y-1.5 text-[0.98rem] font-medium wide:mt-7">
@@ -133,7 +138,7 @@ const Home = () => {
       <section className="above bg-white py-20 wide:py-32">
         <div className="wrap">
           <h2 className="display-m mb-10 max-w-[24em] wide:mb-14">
-            Six services, one team. <span className="text-slate">Try them out: the tiles below are working examples.</span>
+            Six services, one team. <span className="text-slate">See a little of each one at work below.</span>
           </h2>
           <ServiceTiles />
         </div>

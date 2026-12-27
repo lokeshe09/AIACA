@@ -16,11 +16,11 @@ const About = () => {
         shape="charminar"
         group="about"
         wide={{ x: 0.24, y: -0.03, size: 0.36 }}
-        narrow={{ x: 0, y: -0.23, size: 0.4 }}
+        narrow={{ x: 0, y: -0.25, size: 0.38 }}
         className="hero"
       >
         <div className="wrap hero-text">
-          <h1 className="display-xl max-w-[6.6em]">Made in Hyderabad, for businesses everywhere.</h1>
+          <h1 className="display-xl max-w-[6.6em]">Made in Hyderabad, built for everywhere.</h1>
           <p className="lead mt-6 max-w-[29rem] text-slate wide:mt-8">
             We’re a technology company specialising in AI-driven solutions and creative digital experiences.
           </p>
