@@ -594,7 +594,7 @@
   /* --------------------------- Periodic table -------------------------- */
   .ptable {
     --gap: 4px;
-    --cell-h: 4rem;
+    --cell-h: 4.2rem;
     position: relative;
     max-width: 1600px;
     margin: 2.5rem auto 0;
@@ -675,7 +675,7 @@
     grid-template-columns: repeat(18, minmax(0, 1fr));
     grid-template-rows: repeat(7, var(--cell-h)) 0.6rem repeat(2, var(--cell-h));
     gap: var(--gap);
-    width: 76rem;
+    width: 85rem;
   }
   .cell {
     position: relative;
@@ -1014,25 +1014,27 @@
         animation-range: cover 0% cover 100%;
       }
     }
-    .read {
-      --unread: #b4c3cc;
-      view-timeline-name: --read;
-    }
-    .read-light {
-      --unread: #2f5a75;
-    }
-    .read > span {
-      color: transparent;
-      background-image: linear-gradient(90deg, var(--fg) 0 49.5%, var(--unread) 50.5% 100%);
-      background-size: 200% 100%;
-      -webkit-background-clip: text;
-      background-clip: text;
-      animation-name: read;
-      animation-duration: 1ms;
-      animation-timing-function: linear;
-      animation-fill-mode: both;
-      animation-timeline: --read;
-      animation-range: cover 12% cover 47%;
+    @media (min-width: 900px) {
+      .read {
+        --unread: #b4c3cc;
+        view-timeline-name: --read;
+      }
+      .read-light {
+        --unread: #2f5a75;
+      }
+      .read > span {
+        color: transparent;
+        background-image: linear-gradient(90deg, var(--fg) 0 49.5%, var(--unread) 50.5% 100%);
+        background-size: 200% 100%;
+        -webkit-background-clip: text;
+        background-clip: text;
+        animation-name: read;
+        animation-duration: 1ms;
+        animation-timing-function: linear;
+        animation-fill-mode: both;
+        animation-timeline: --read;
+        animation-range: cover 12% cover 47%;
+      }
     }
   }
 }
@@ -1093,6 +1095,17 @@
   .hero .wrap > div,
   .closing .wrap > div {
     margin-top: 1.1rem;
+  }
+  .panel .features {
+    gap: 0.15rem 1rem;
+    margin-top: 0.7rem;
+    font-size: 0.88rem;
+  }
+  .panel .features > :nth-child(n + 7) {
+    display: none;
+  }
+  .panel .panel-link {
+    margin-top: 0.7rem;
   }
   .panel .panel-inner {
     justify-content: center;

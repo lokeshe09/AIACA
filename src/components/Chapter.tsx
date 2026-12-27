@@ -62,7 +62,7 @@ const chapters = {
     title: 'Models that learn your business',
     text: 'Forecast demand, catch what looks wrong and automate the decisions you make a hundred times a day, with models trained on your own data.',
     layout: 'left',
-    wide: { x: 0.29, y: -0.055, size: 0.42 },
+    wide: { x: 0.33, y: -0.05, size: 0.39 },
     narrow: { x: 0.04, y: 0.17, size: 0.31 },
   },
   robotics: {
