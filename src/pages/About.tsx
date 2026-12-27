@@ -2,14 +2,8 @@ import CallToAction from '../components/CallToAction';
 import Split from '../components/Split';
 import { mission, vision } from '../data/content';
 import Rise from '../components/Rise';
-import { usePageMeta } from '../lib/usePageMeta';
 
 const About = () => {
-  usePageMeta(
-    'About | AICRAFTALCHEMY',
-    'AICRAFTALCHEMY is an AI company in Hyderabad, India. Where the name comes from, what we’re here to do and where we’re going.',
-  );
-
   return (
     <>
       <Split
@@ -26,7 +20,7 @@ const About = () => {
           </h2>
           <div className="lead max-w-[38rem] space-y-6">
             <p>
-              For the best part of two thousand years, alchemists tried to turn ordinary metal into gold. They never
+              AI, craft and alchemy, in one word. For the best part of two thousand years, alchemists tried to turn ordinary metal into gold. They never
               managed it. What they left behind was better: the flasks, the furnaces, the careful notes and the habit of
               trying again. We call it chemistry now.
             </p>

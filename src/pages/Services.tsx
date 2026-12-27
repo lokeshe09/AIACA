@@ -4,14 +4,8 @@ import Photo from '../components/Photo';
 import { services } from '../data/content';
 import { pictures } from '../data/pictures';
 import Rise from '../components/Rise';
-import { usePageMeta } from '../lib/usePageMeta';
 
 const Services = () => {
-  usePageMeta(
-    'Services | AICRAFTALCHEMY',
-    'AI agents, generative AI, language and voice, computer vision, machine learning, robotics, software, infrastructure and AI security from AICRAFTALCHEMY.',
-  );
-
   return (
     <>
       <section data-tone="black" className="tone above page-full">
@@ -49,8 +43,8 @@ const Services = () => {
                   ))}
                 </ul>
                 <p className="mt-8">
-                  <Link to={`/contact?service=${service.slug}`} className="btn btn-solid">
-                    Ask about {service.title.replace(/^(?!AI)./, (c) => c.toLowerCase())}
+                  <Link to={`/services/${service.slug}`} className="btn btn-solid">
+                    More about {service.title.replace(/^(?!AI)./, (c) => c.toLowerCase())}
                   </Link>
                 </p>
               </div>

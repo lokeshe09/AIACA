@@ -1,16 +1,12 @@
 import { Link } from 'react-router-dom';
 import CallToAction from '../components/CallToAction';
+import Questions from '../components/Questions';
 import Split from '../components/Split';
 import { studentHelp } from '../data/content';
+import { studentQuestions } from '../data/servicePages';
 import Rise from '../components/Rise';
-import { usePageMeta } from '../lib/usePageMeta';
 
 const Students = () => {
-  usePageMeta(
-    'Students and research | AICRAFTALCHEMY',
-    'AI and machine learning help for students: final-year project mentoring, research paper guidance, assignment help and hands-on training from AICRAFTALCHEMY in Hyderabad.',
-  );
-
   return (
     <>
       <Split
@@ -64,6 +60,15 @@ const Students = () => {
           understand it. Tell us your college’s rules and we’ll keep to them.
         </p>
       </Split>
+
+      <section data-tone="light" className="tone above section" aria-labelledby="questions">
+        <div className="wrap grid gap-10 wide:grid-cols-[1fr_1.5fr] wide:gap-16">
+          <h2 id="questions" className="display-l">
+            Good questions.
+          </h2>
+          <Questions items={studentQuestions} />
+        </div>
+      </section>
 
       <CallToAction
         title="Stuck? Show us."

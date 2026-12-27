@@ -1,4 +1,0 @@
-User-agent: *
-Allow: /
-
-Sitemap: https://aiaca.vercel.app/sitemap.xml

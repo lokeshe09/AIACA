@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link, NavLink, useLocation } from 'react-router-dom';
 import { Menu, X } from 'lucide-react';
 import { company } from '../data/content';
+import { pageAt } from '../data/pages';
 
 const links = [
   { label: 'Services', to: '/services' },
@@ -22,7 +23,7 @@ const BAR_COLORS: Record<string, string> = {
  * Sections announce themselves with a data-tone attribute.
  */
 const useToneBelow = (page: string) => {
-  const [tone, setTone] = useState('light');
+  const [tone, setTone] = useState<string>(pageAt(page).tone);
 
   useEffect(() => {
     const under = new Set<Element>();

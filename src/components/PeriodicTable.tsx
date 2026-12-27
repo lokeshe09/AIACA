@@ -165,7 +165,7 @@ const PeriodicTable = () => {
               <p className="ptable-use">{active.use}</p>
               {service && (
                 <p className="mt-1">
-                  <Link to={`/services#${service.slug}`} className="link text-[0.95rem] font-semibold">
+                  <Link to={`/services/${service.slug}`} className="link text-[0.95rem] font-semibold">
                     {service.title}
                   </Link>
                 </p>

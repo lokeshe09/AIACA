@@ -1,10 +1,7 @@
 import { Link } from 'react-router-dom';
 import Rise from '../components/Rise';
-import { usePageMeta } from '../lib/usePageMeta';
 
 const NotFound = () => {
-  usePageMeta('Page not found | AICRAFTALCHEMY', 'This page does not exist.');
-
   return (
     <section data-tone="light" className="tone above page-full">
       <div className="wrap">

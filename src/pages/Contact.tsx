@@ -1,24 +1,24 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { company, officeHours, services, socialLinks } from '../data/content';
 import { useOfficeClock } from '../lib/hours';
 import Rise from '../components/Rise';
-import { usePageMeta } from '../lib/usePageMeta';
 
 const options = [...services.map(({ slug, title }) => ({ slug, title })), { slug: 'students', title: 'Students and research' }];
 
 const Contact = () => {
-  usePageMeta(
-    'Contact | AICRAFTALCHEMY',
-    'Start an AI project with AICRAFTALCHEMY. Write to us by email or WhatsApp, or call +91 7661081043.',
-  );
   const [params] = useSearchParams();
   const asked = options.find((service) => service.slug === params.get('service'));
   const [name, setName] = useState('');
-  const [service, setService] = useState(asked?.title ?? '');
+  const [service, setService] = useState('');
   const [message, setMessage] = useState('');
-  const { open, time } = useOfficeClock();
+  const clock = useOfficeClock();
   const form = useRef<HTMLFormElement>(null);
+
+  // The page is written before anybody asks for a service, so the choice is made here.
+  useEffect(() => {
+    if (asked) setService(asked.title);
+  }, [asked]);
 
   const send = (channel: 'whatsapp' | 'email') => {
     if (!form.current?.reportValidity()) return;
@@ -135,7 +135,7 @@ const Contact = () => {
               ))}
             </dl>
             <div>
-              <h2 className="title">{open ? 'We’re open now' : 'We’re closed right now'}</h2>
+              <h2 className="title">{clock ? (clock.open ? 'We’re open now' : 'We’re closed right now') : 'Opening hours'}</h2>
               <dl className="mt-3">
                 {officeHours.map((row) => (
                   <div key={row.day} className="flex justify-between gap-4 border-b border-line py-2.5">
@@ -144,7 +144,7 @@ const Contact = () => {
                   </div>
                 ))}
               </dl>
-              <p className="mt-3 text-[0.95rem] text-slate">It’s {time} in Hyderabad.</p>
+              <p className="mt-3 text-[0.95rem] text-slate">{clock ? `It’s ${clock.time} in Hyderabad.` : 'Hyderabad time.'}</p>
             </div>
             <ul className="flex flex-wrap gap-x-6 gap-y-2">
               {socialLinks.map((social) => (

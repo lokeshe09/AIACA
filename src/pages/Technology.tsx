@@ -3,17 +3,12 @@ import CallToAction from '../components/CallToAction';
 import Lab from '../components/Lab';
 import PeriodicTable from '../components/PeriodicTable';
 import Rise from '../components/Rise';
-import { compounds, elements } from '../data/elements';
-import { usePageMeta } from '../lib/usePageMeta';
+import { Link } from 'react-router-dom';
+import { compounds, elements, families } from '../data/elements';
 
 const bySymbol = new Map(elements.map((element) => [element.symbol, element]));
 
 const Technology = () => {
-  usePageMeta(
-    'Technology | AICRAFTALCHEMY',
-    'The periodic table of AI: 118 methods and tools we work with, from AI agents and large language models to computer vision, robotics, MLOps and AI security.',
-  );
-
   return (
     <>
       <section data-tone="black" className="tone above overflow-clip pb-14 pt-28 wide:pb-10 wide:pt-32">
@@ -25,6 +20,26 @@ const Technology = () => {
           </p>
         </div>
         <PeriodicTable />
+        <details className="wrap glossary">
+          <summary className="link font-semibold">Read all 118 as a list</summary>
+          {families.map((family) => (
+            <section key={family.id}>
+              <h2 className="display-m">
+                <Link to={`/services/${family.service}`}>{family.title}</Link>
+              </h2>
+              <dl className="methods">
+                {elements
+                  .filter((element) => element.family.id === family.id)
+                  .map((element) => (
+                    <div key={element.symbol}>
+                      <dt>{element.name}</dt>
+                      <dd className="soft">{element.use}</dd>
+                    </div>
+                  ))}
+              </dl>
+            </section>
+          ))}
+        </details>
       </section>
 
       <Lab />

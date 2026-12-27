@@ -13,7 +13,7 @@ const pages = [
 const item = 'inline-block py-1 text-white/75 transition-colors hover:text-white';
 
 const Footer = () => {
-  const { time, open } = useOfficeClock();
+  const clock = useOfficeClock();
 
   return (
     <footer data-tone="black" className="tone above">
@@ -21,7 +21,9 @@ const Footer = () => {
         <div className="grid gap-12 border-t border-white/15 py-16 sm:grid-cols-2 wide:grid-cols-[1.7fr_1fr_1.4fr_1.4fr] wide:py-20">
           <div>
             <p className="title max-w-[15em]">
-              It’s {time} in Hyderabad. {open ? 'We’re at our desks.' : 'We’re away from our desks, but messages wait up.'}
+              {clock
+                ? `It’s ${clock.time} in Hyderabad. ${clock.open ? 'We’re at our desks.' : 'We’re away from our desks, but messages wait up.'}`
+                : 'In Hyderabad, Monday to Saturday.'}
             </p>
             <p className="mt-4">
               <a href={company.whatsapp} target="_blank" rel="noopener noreferrer" className="link font-semibold">
@@ -46,7 +48,7 @@ const Footer = () => {
             <ul>
               {services.map((service) => (
                 <li key={service.slug}>
-                  <Link to={`/services#${service.slug}`} className={item}>
+                  <Link to={`/services/${service.slug}`} className={item}>
                     {service.title}
                   </Link>
                 </li>
@@ -84,7 +86,7 @@ const Footer = () => {
           </div>
         </div>
         <p className="pb-10 text-sm text-white/70">
-          © 2024 to {new Date().getFullYear()} {company.name}. All rights reserved.
+          {`© 2024${clock ? ` to ${clock.year}` : ''} ${company.name}. All rights reserved.`}
         </p>
       </div>
     </footer>

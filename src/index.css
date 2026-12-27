@@ -651,6 +651,67 @@
     }
   }
 
+  /* ---------------------------- Service pages --------------------------- */
+  .section {
+    padding-block: 6rem;
+  }
+  .examples {
+    display: grid;
+    gap: 2.75rem;
+    margin-top: 3rem;
+  }
+  .methods {
+    display: grid;
+    gap: 1.75rem 3rem;
+    margin-top: 3rem;
+  }
+  .methods dt {
+    font-weight: 600;
+  }
+  .questions > div {
+    border-top: 1px solid #dcdcdc;
+    padding-block: 1.75rem 2rem;
+  }
+  .questions dd {
+    max-width: 44rem;
+    margin-top: 0.6rem;
+  }
+  .split-media {
+    position: relative;
+  }
+  .glossary {
+    margin-top: 2.5rem;
+  }
+  .glossary summary {
+    width: fit-content;
+    cursor: pointer;
+  }
+  .glossary section {
+    margin-top: 4rem;
+  }
+  .glossary .methods {
+    margin-top: 1.5rem;
+  }
+  @media (min-width: 640px) {
+    .methods {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+  @media (min-width: 900px) {
+    .section {
+      padding-block: 9rem;
+    }
+    .examples {
+      grid-template-columns: 1fr 1fr;
+      gap: 4.5rem 4rem;
+      margin-top: 5rem;
+    }
+    .methods {
+      grid-template-columns: repeat(3, 1fr);
+      margin-top: 4.5rem;
+    }
+  }
+
   /* -------------------------------- Lab -------------------------------- */
   .lab {
     min-height: max(100svh, 58rem);

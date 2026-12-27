@@ -70,7 +70,7 @@ const Roll = () => {
             <li key={service.slug} className={i === at ? 'is-on' : i < at ? 'is-past' : 'is-next'}>
               <h3>
                 <Link
-                  to={`/services#${service.slug}`}
+                  to={`/services/${service.slug}`}
                   onFocus={(event) => event.currentTarget.matches(':focus-visible') && show(i)}
                 >
                   {service.title}

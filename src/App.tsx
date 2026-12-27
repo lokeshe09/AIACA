@@ -1,9 +1,11 @@
-import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
+import { Navigate, Route, Routes } from 'react-router-dom';
 import Navbar from './components/Navbar';
 import Footer from './components/Footer';
 import ScrollManager from './components/ScrollManager';
+import { usePageHead } from './lib/usePageHead';
 import Home from './pages/Home';
 import Services from './pages/Services';
+import Service from './pages/Service';
 import Technology from './pages/Technology';
 import Students from './pages/Students';
 import About from './pages/About';
@@ -11,8 +13,10 @@ import Contact from './pages/Contact';
 import NotFound from './pages/NotFound';
 
 function App() {
+  usePageHead();
+
   return (
-    <BrowserRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
+    <>
       <a
         href="#main"
         className="fixed left-4 top-3 z-[60] -translate-y-20 rounded-lg bg-ink px-4 py-3 font-semibold text-white focus:translate-y-0"
@@ -24,6 +28,7 @@ function App() {
         <Routes>
           <Route path="/" element={<Home />} />
           <Route path="/services" element={<Services />} />
+          <Route path="/services/:slug" element={<Service />} />
           <Route path="/technology" element={<Technology />} />
           <Route path="/students" element={<Students />} />
           <Route path="/about" element={<About />} />
@@ -36,7 +41,7 @@ function App() {
       </main>
       <Footer />
       <ScrollManager />
-    </BrowserRouter>
+    </>
   );
 }
 

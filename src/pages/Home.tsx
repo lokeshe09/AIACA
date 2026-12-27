@@ -7,7 +7,6 @@ import Orbit from '../components/Orbit';
 import Roll from '../components/Roll';
 import Split from '../components/Split';
 import { studentHelp } from '../data/content';
-import { usePageMeta } from '../lib/usePageMeta';
 
 const More = ({ to, children }: { to: string; children: string }) => (
   <p className="mt-6 wide:mt-8">
@@ -18,11 +17,6 @@ const More = ({ to, children }: { to: string; children: string }) => (
 );
 
 const Home = () => {
-  usePageMeta(
-    'AICRAFTALCHEMY | Your vision, our innovation, one solution',
-    'AICRAFTALCHEMY is an AI company in Hyderabad, India. AI agents, generative AI, language, vision, machine learning, robotics, infrastructure and security, and project and research guidance for students.',
-  );
-
   return (
     <>
       <Orbit />
@@ -37,7 +31,7 @@ const Home = () => {
           It reads paperwork, counts stock, inspects products and spots the one that’s different, from a photo or a live
           camera.
         </p>
-        <More to="/services#computer-vision">Computer vision</More>
+        <More to="/services/computer-vision">Computer vision</More>
       </Split>
 
       <section data-tone="light" className="tone above page-full">
@@ -50,7 +44,7 @@ const Home = () => {
                 On the phone, on WhatsApp or on your website. They listen, understand and answer in the language the customer
                 used.
               </p>
-              <More to="/services#conversational-ai">Language and voice</More>
+              <More to="/services/conversational-ai">Language and voice</More>
             </div>
           </div>
         </div>
