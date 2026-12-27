@@ -24,7 +24,9 @@ const Cell = memo(({ element, active, dim, onPick }: CellProps) => (
         gridArea: `${element.row} / ${element.column}`,
         '--cell': element.family.color,
         '--cell-ink': element.family.ink,
-        '--wait': `${element.row * 45 + element.column * 38}ms`,
+        '--wait': `${(element.number * 47) % 620}ms`,
+        '--dx': element.column - 9.5,
+        '--dy': element.row - 4,
       } as CSSProperties
     }
     onPointerEnter={(event) => event.pointerType === 'mouse' && onPick(element)}

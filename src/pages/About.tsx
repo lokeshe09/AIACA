@@ -19,9 +19,11 @@ const About = () => {
         <h1 className="display-xl"><Rise>Made in Hyderabad, built for everywhere.</Rise></h1>
       </Split>
 
-      <section data-tone="light" className="tone above page-full">
+      <section data-tone="black" className="tone above page-full">
         <div className="wrap grid gap-10 wide:grid-cols-[1fr_1.35fr] wide:gap-20">
-          <h2 className="display-l"><Rise>Why alchemy?</Rise></h2>
+          <h2 className="alchemy display-xl">
+            <span>Why alchemy?</span>
+          </h2>
           <div className="lead max-w-[38rem] space-y-6">
             <p>
               For the best part of two thousand years, alchemists tried to turn ordinary metal into gold. They never
@@ -36,9 +38,9 @@ const About = () => {
         </div>
       </section>
 
-      <section data-tone="black" className="tone above page-full">
+      <section data-tone="paper" className="tone above page-full">
         <div className="wrap">
-          <p className="read read-light display-l max-w-[19em]">
+          <p className="read display-l max-w-[19em]">
             <span>{mission}</span>
           </p>
         </div>
@@ -47,7 +49,9 @@ const About = () => {
       <section data-tone="light" className="tone above page-full">
         <div className="wrap grid gap-6 wide:grid-cols-[1fr_2.4fr] wide:gap-10">
           <h2 className="title">Where we’re going</h2>
-          <p className="display-l max-w-[18em]">{vision}</p>
+          <p className="read display-l max-w-[18em]">
+            <span>{vision}</span>
+          </p>
         </div>
       </section>
 

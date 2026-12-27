@@ -1,5 +1,6 @@
 import { useEffect, useLayoutEffect, useRef } from 'react';
 import { useLocation, useNavigationType } from 'react-router-dom';
+import { useEarlyPhotos } from '../lib/useEarlyPhotos';
 
 const STORE = 'scroll-positions';
 
@@ -25,6 +26,7 @@ const isReturning = () => {
 const ScrollManager = () => {
   const { pathname, search, hash, key } = useLocation();
   const type = useNavigationType();
+  useEarlyPhotos(pathname);
   const positions = useRef<Record<string, number> | null>(null);
   positions.current ??= load();
   // The first entry of every visit has the same key, so the path is part of the name.

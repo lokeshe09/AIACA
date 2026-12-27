@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom';
 import CallToAction from '../components/CallToAction';
+import Flight from '../components/Flight';
 import Photo from '../components/Photo';
 import { services } from '../data/content';
 import { pictures } from '../data/pictures';
@@ -14,14 +15,12 @@ const Services = () => {
 
   return (
     <>
-      <section data-tone="black" className="tone above page-full">
-        <div className="wrap">
-          <h1 className="display-hero max-w-[8em]"><Rise>All of AI, from one team.</Rise></h1>
-          <p className="lead soft mt-6 max-w-[31rem] wide:mt-8">
-            Nine services. Take one, or put them together into a complete solution.
-          </p>
-        </div>
-      </section>
+      <Flight>
+        <h1 className="display-hero">
+          <Rise>All of AI, from one team.</Rise>
+        </h1>
+        <p className="lead">Nine services. Take one, or put them together into a complete solution.</p>
+      </Flight>
 
       {services.map((service) => {
         const { small, full, alt, focus } = pictures[service.slug];

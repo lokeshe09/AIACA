@@ -2,6 +2,7 @@ import { Fragment, type CSSProperties } from 'react';
 import CallToAction from '../components/CallToAction';
 import Lab from '../components/Lab';
 import PeriodicTable from '../components/PeriodicTable';
+import Rise from '../components/Rise';
 import { compounds, elements } from '../data/elements';
 import { usePageMeta } from '../lib/usePageMeta';
 
@@ -15,9 +16,9 @@ const Technology = () => {
 
   return (
     <>
-      <section data-tone="black" className="tone above pb-14 pt-28 wide:pb-10 wide:pt-32">
+      <section data-tone="black" className="tone above overflow-clip pb-14 pt-28 wide:pb-10 wide:pt-32">
         <div className="wrap wide:flex wide:items-end wide:justify-between wide:gap-16">
-          <h1 className="display-xl max-w-[7em]">The periodic table of AI.</h1>
+          <h1 className="display-xl max-w-[7em]"><Rise>The periodic table of AI.</Rise></h1>
           <p className="lead soft mt-6 max-w-[27rem] wide:mb-2 wide:mt-0">
             118 methods and tools, and we work with every one. Point at one to see what it’s for, or type a problem and
             watch which ones light up.
@@ -28,10 +29,10 @@ const Technology = () => {
 
       <Lab />
 
-      <section data-tone="light" className="tone above py-24 wide:py-40" aria-labelledby="compounds">
+      <section data-tone="light" className="tone above overflow-clip py-24 wide:py-40" aria-labelledby="compounds">
         <div className="wrap">
           <h2 id="compounds" className="display-xl max-w-[9em]">
-            Alone, they’re ingredients.
+            <Rise>Alone, they’re ingredients.</Rise>
           </h2>
           <p className="lead soft mt-6 max-w-[33rem] wide:mt-8">
             The work is in the mixing. Here are six compounds, each made from a few elements in the table above.
@@ -48,7 +49,7 @@ const Technology = () => {
                         {i > 0 && <span aria-hidden="true">+</span>}
                         <span
                           className="compound-element"
-                          style={{ '--cell': element.family.color, '--cell-ink': element.family.ink } as CSSProperties}
+                          style={{ '--cell': element.family.color, '--cell-ink': element.family.ink, '--i': i - (compound.of.length - 1) / 2 } as CSSProperties}
                         >
                           <b aria-hidden="true">{symbol}</b>
                           <small>{element.name}</small>
