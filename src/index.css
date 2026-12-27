@@ -10,25 +10,32 @@
   font-family: 'Mona Fallback';
   src: local('Arial');
   font-weight: 400 500;
-  size-adjust: 103.5%;
+  size-adjust: 104.5%;
 }
 @font-face {
   font-family: 'Mona Fallback';
   src: local('Arial Bold'), local('Arial-BoldMT');
   font-weight: 501 549;
-  size-adjust: 109.5%;
+  size-adjust: 100%;
 }
 @font-face {
   font-family: 'Mona Fallback';
   src: local('Arial Bold'), local('Arial-BoldMT');
   font-weight: 550 590;
-  size-adjust: 103%;
+  size-adjust: 103.5%;
 }
 @font-face {
   font-family: 'Mona Fallback';
   src: local('Arial Bold'), local('Arial-BoldMT');
   font-weight: 591 700;
-  size-adjust: 99.5%;
+  size-adjust: 100.5%;
+}
+
+/* A new visitor sees the top of the page first; src/lib/firstLook.ts then finishes the rest. */
+.first-look main > :nth-child(n + 2),
+.first-look footer {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 100svh;
 }
 
 @layer base {

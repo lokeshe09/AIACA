@@ -1,5 +1,6 @@
 import { useEffect, useLayoutEffect, useRef } from 'react';
 import { useLocation, useNavigationType } from 'react-router-dom';
+import { finishPage } from '../lib/firstLook';
 import { useEarlyPhotos } from '../lib/useEarlyPhotos';
 
 const STORE = 'scroll-positions';
@@ -76,6 +77,7 @@ const ScrollManager = () => {
     }
     const saved = positions.current?.[place];
     const canRestore = type === 'POP' && (!firstLoad.current || isReturning());
+    if (hash || canRestore || !firstLoad.current) finishPage();
     firstLoad.current = false;
     if (canRestore && saved !== undefined) {
       window.scrollTo({ top: saved, behavior: 'instant' });
